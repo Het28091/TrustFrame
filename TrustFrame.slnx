@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TrustFrame.Api/TrustFrame.Api.csproj" />
+    <Project Path="src/TrustFrame.Core/TrustFrame.Core.csproj" />
+    <Project Path="src/TrustFrame.Infrastructure/TrustFrame.Infrastructure.csproj" />
+    <Project Path="src/TrustFrame.Security/TrustFrame.Security.csproj" />
+    <Project Path="src/TrustFrame.Shared/TrustFrame.Shared.csproj" />
+    <Project Path="src/TrustFrame.Web/TrustFrame.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TrustFrame.IntegrationTests/TrustFrame.IntegrationTests.csproj" />
+    <Project Path="tests/TrustFrame.SecurityTests/TrustFrame.SecurityTests.csproj" />
+    <Project Path="tests/TrustFrame.UnitTests/TrustFrame.UnitTests.csproj" />
+  </Folder>
+</Solution>

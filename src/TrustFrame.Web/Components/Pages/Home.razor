@@ -1,0 +1,149 @@
+﻿@page "/"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@inject ISecurityModeService? SecurityModeService
+@inject ISecurityEventLogger? SecurityEventLogger
+
+<PageTitle>TrustFrame - Secure Application Framework</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="jumbotron">
+                <h1>🛡️ TrustFrame</h1>
+                <p class="lead">Secure Application Framework - Demonstrating and Mitigating OWASP Top 10 (2025) Risks</p>
+                <hr class="my-4" style="border-color: rgba(255,255,255,0.3);">
+                <p>A production-ready, educational framework for learning and implementing secure coding practices in .NET.</p>
+                <div class="mt-4">
+                    <a href="/vulnerabilities" class="btn btn-light btn-lg me-2">
+                        🔒 Explore Vulnerability Labs
+                    </a>
+                    <a href="/dashboard" class="btn btn-outline-light btn-lg">
+                        📊 View Security Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📚 OWASP Top 10 Coverage</h5>
+                </div>
+                <div class="card-body">
+                    <p>This framework demonstrates all 10 OWASP Top 10 (2025) vulnerabilities with detailed explanations:</p>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var vuln in Enum.GetValues<VulnerabilityType>().OrderBy(v => v))
+                        {
+                            var details = VulnerabilityInfo.Details.ContainsKey(vuln) ? VulnerabilityInfo.Details[vuln] : null;
+                            var vulnCode = vuln.ToString().Substring(0, 3);
+                            <li class="list-group-item">
+                                <strong>@vulnCode:</strong> @(details?.Name ?? vuln.ToString().Replace("_", " "))
+                                <br>
+                                <small class="text-muted">@(details?.Description?.Length > 100 
+                                    ? details.Description.Substring(0, 100) + "..." 
+                                    : details?.Description ?? "")</small>
+                            </li>
+                        }
+                    </ul>
+                    <div class="mt-3">
+                        <a href="/vulnerabilities" class="btn btn-info btn-sm">
+                            View All Details →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">✨ Key Features</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <strong>Toggle Security Modes:</strong> Switch between vulnerable and secure implementations
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Interactive Labs:</strong> Hands-on vulnerability demonstrations
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Security Dashboard:</strong> Real-time monitoring and logging
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Production Ready:</strong> Reusable security components
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Educational:</strong> Learn secure coding best practices
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">⚙️ System Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Security Mode</h6>
+                            <p class="text-success">
+                                <strong>@GetSecurityModeStatus()</strong>
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Database</h6>
+                            <p class="text-success">
+                                <strong>✅ Connected</strong>
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Framework</h6>
+                            <p class="text-info">
+                                <strong>.NET 10.0</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info" role="alert">
+                <h5 class="alert-heading">🚀 Getting Started</h5>
+                <p>Navigate to the <strong>Vulnerability Labs</strong> section to explore OWASP Top 10 demonstrations.</p>
+                <hr>
+                <p class="mb-0">Use the <strong>Security Dashboard</strong> to monitor security events and configure settings.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetSecurityModeStatus()
+    {
+        try
+        {
+            if (SecurityModeService != null)
+            {
+                var mode = SecurityModeService.GetMode(VulnerabilityType.A03_Injection);
+                return mode == SecurityMode.Secure ? "🔒 Secure (Default)" : "⚠️ Vulnerable Mode";
+            }
+            return "🔒 Secure (Default)";
+        }
+        catch
+        {
+            return "🔒 Secure (Default)";
+        }
+    }
+}

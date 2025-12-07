@@ -1,8 +1,8 @@
-# .NET Secure Application Framework Demonstrating and Mitigating OWASP Top 10 Risks
+# TrustFrame: A .NET Security Education Framework
 
 ## Project Overview
 
-This project is a secure web application framework developed in .NET, designed to showcase both the exploitation and mitigation of the common security vulnerabilities identified by the OWASP Top 10. This framework serves as an educational tool and a practical reference for developers, security engineers, students, and organizations aiming to build secure .NET applications.
+TrustFrame is a secure web application framework developed in .NET, designed to showcase both the exploitation and mitigation of the common security vulnerabilities identified by the OWASP Top 10. This framework serves as an educational tool and a practical reference for developers, security engineers, students, and organizations aiming to build secure .NET applications.
 
 ---
 
@@ -35,7 +35,13 @@ This gap leads to severe consequences such as data breaches, unauthorized access
 
 ## Getting Started
 
-Please refer to the project documentation for setup instructions, implementation details, and usage guides.
+To get started with TrustFrame, please refer to the [**How to Run**](./HOW_TO_RUN.md) guide for detailed setup and installation instructions.
+
+---
+
+## Project Status
+
+TrustFrame is currently in the initial development phase. The foundational architecture is complete, and the first vulnerability module (A03: Injection) has been implemented as an example. The next steps involve completing the remaining OWASP Top 10 modules and building out the user interface.
 
 ---
 
@@ -62,12 +68,12 @@ This project is engineered as a robust, educational web application framework in
 
 | Component        | Technology                         | Justification                                                                                   |
 |------------------|------------------------------------|-------------------------------------------------------------------------------------------------|
-| **Backend**      | .NET 6+ (ASP.NET Core)             | Modern, high-performance, cross-platform; excellent security features and community support.    |
+| **Backend**      | .NET 10+ (ASP.NET Core)             | Modern, high-performance, cross-platform; excellent security features and community support.    |
 |                  | C#                                 | Strong typing, mature IDE support, extensive libraries, and security-focused constructs.        |
 |                  | Entity Framework Core              | Object-Relational Mapping with built-in protections against SQL injection.                      |
-| **Frontend**     | ASP.NET Core MVC or Blazor         | Enables both traditional and SPA models; fully integrated with .NET’s security ecosystem.       |
+| **Frontend**     | ASP.NET Core Blazor         | Enables rich interactive UIs with C# instead of JavaScript.       |
 |                  | (Optional) React/Angular           | Demonstrates secure API practices for decoupled frontends, familiar to many organizations.      |
-| **Database**     | Microsoft SQL Server or PostgreSQL | Robust, enterprise-grade RDBMSs with comprehensive security, encryption, and auditing features. |
+| **Database**     | Microsoft SQL Server or SQLite | Robust, enterprise-grade RDBMSs with comprehensive security, encryption, and auditing features. |
 | **Auth/Security**| ASP.NET Identity                   | Built-in best-practices for authentication, password hashing, and role management.              |
 |                  | BCrypt, Data Protection APIs       | Industry-standard password hashing and easy-to-configure encryption for sensitive data.         |
 | **Logging**      | Serilog or NLog                    | Structured, secure logging supporting audit trails and compliance.                              |

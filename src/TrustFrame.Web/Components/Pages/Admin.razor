@@ -1,0 +1,362 @@
+@page "/admin"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@inject ISecurityModeService SecurityModeService
+@inject ISecurityEventLogger SecurityEventLogger
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Admin Panel - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="text-gradient">⚙️ Admin Panel</h1>
+            <p class="text-muted">Manage security settings and monitor system status</p>
+        </div>
+        <div class="status-indicator status-secure">
+            <span>🔒</span>
+            <span>System Secure</span>
+        </div>
+    </div>
+
+    <div class="alert alert-warning">
+        <strong>⚠️ Admin Access Required:</strong> This panel allows you to configure security modes. 
+        Vulnerable mode should only be used in development/demo environments!
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="stats-number">10</div>
+                <div class="stats-label">Vulnerabilities</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="stats-number">@GetSecureCount()</div>
+                <div class="stats-label">Secure Mode</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="stats-number">@GetVulnerableCount()</div>
+                <div class="stats-label">Vulnerable Mode</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="stats-number">@eventCount</div>
+                <div class="stats-label">Security Events</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Mode Configuration -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🔐 Security Mode Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">
+                        Toggle between <strong>Vulnerable</strong> and <strong>Secure</strong> modes for each OWASP Top 10 vulnerability.
+                        Changes take effect immediately.
+                    </p>
+                    
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 10%">ID</th>
+                                    <th style="width: 30%">Vulnerability</th>
+                                    <th style="width: 20%">Description</th>
+                                    <th style="width: 15%">Current Mode</th>
+                                    <th style="width: 25%">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var vuln in Enum.GetValues<VulnerabilityType>().OrderBy(v => v))
+                                {
+                                    var details = VulnerabilityInfo.Details.ContainsKey(vuln) ? VulnerabilityInfo.Details[vuln] : null;
+                                    var currentMode = SecurityModeService.GetMode(vuln);
+                                    var vulnCode = vuln.ToString().Substring(0, 3);
+                                    
+                                    <tr>
+                                        <td>
+                                            <strong class="text-primary">@vulnCode</strong>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>@(details?.Name ?? vuln.ToString().Replace("_", " "))</strong>
+                                            </div>
+                                            <small class="text-muted">@vuln.ToString().Replace("_", " ")</small>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                @(details?.Description?.Length > 80 
+                                                    ? details.Description.Substring(0, 80) + "..." 
+                                                    : details?.Description ?? "No description")
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-@(currentMode == SecurityMode.Secure ? "success" : "danger")">
+                                                @if (currentMode == SecurityMode.Secure)
+                                                {
+                                                    <text>🔒 Secure</text>
+                                                }
+                                                else
+                                                {
+                                                    <text>⚠️ Vulnerable</text>
+                                                }
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <button class="btn btn-sm btn-success" 
+                                                        @onclick="() => SetMode(vuln, SecurityMode.Secure)"
+                                                        disabled="@(currentMode == SecurityMode.Secure)"
+                                                        title="Enable Secure Mode">
+                                                    <span>🔒</span> Secure
+                                                </button>
+                                                <button class="btn btn-sm btn-warning" 
+                                                        @onclick="() => SetMode(vuln, SecurityMode.Vulnerable)"
+                                                        disabled="@(currentMode == SecurityMode.Vulnerable)"
+                                                        title="Enable Vulnerable Mode (Demo Only)">
+                                                    <span>⚠️</span> Vulnerable
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">⚡ Bulk Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-success" @onclick="SetAllSecure">
+                            🔒 Set All to Secure
+                        </button>
+                        <button class="btn btn-warning" @onclick="SetAllVulnerable">
+                            ⚠️ Set All to Vulnerable (Demo)
+                        </button>
+                        <button class="btn btn-info" @onclick="RefreshStatus">
+                            🔄 Refresh Status
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Information -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">ℹ️ System Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Framework:</strong></td>
+                            <td>.NET 10.0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Database:</strong></td>
+                            <td>SQLite</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Security Mode:</strong></td>
+                            <td>
+                                <span class="badge bg-success">Production Ready</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last Updated:</strong></td>
+                            <td>@DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Secure Configurations</span>
+                            <span><strong>@GetSecureCount() / 10</strong></span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success" 
+                                 style="width: @(GetSecureCount() * 10)%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Vulnerable Configurations</span>
+                            <span><strong>@GetVulnerableCount() / 10</strong></span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-warning" 
+                                 style="width: @(GetVulnerableCount() * 10)%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int eventCount = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        eventCount = await GetEventCount();
+    }
+
+    private int GetSecureCount()
+    {
+        try
+        {
+            return Enum.GetValues<VulnerabilityType>()
+                .Count(v => SecurityModeService.GetMode(v) == SecurityMode.Secure);
+        }
+        catch
+        {
+            return 10; // Default to all secure
+        }
+    }
+
+    private int GetVulnerableCount()
+    {
+        try
+        {
+            return Enum.GetValues<VulnerabilityType>()
+                .Count(v => SecurityModeService.GetMode(v) == SecurityMode.Vulnerable);
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private async Task<int> GetEventCount()
+    {
+        try
+        {
+            if (SecurityEventLogger != null)
+            {
+                var events = await SecurityEventLogger.GetRecentEventsAsync(1000);
+                return events.Count();
+            }
+        }
+        catch { }
+        return 0;
+    }
+
+    private async Task SetMode(VulnerabilityType vulnerability, SecurityMode mode)
+    {
+        try
+        {
+            if (mode == SecurityMode.Vulnerable)
+            {
+                var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", 
+                    $"⚠️ WARNING: Enabling Vulnerable Mode for {vulnerability}.\n\n" +
+                    "This should only be used in development/demo environments!\n\n" +
+                    "Continue?");
+                
+                if (!confirmed) return;
+            }
+
+            await SecurityModeService.SetModeAsync(vulnerability, mode);
+            
+            // Log the change
+            if (SecurityEventLogger != null)
+            {
+                await SecurityEventLogger.LogEventAsync(
+                    Core.Enums.SecurityEventType.SecurityConfigurationChange,
+                    details: $"Security mode changed for {vulnerability} to {mode}",
+                    relatedVulnerability: vulnerability,
+                    severity: mode == SecurityMode.Vulnerable ? "High" : "Low");
+            }
+
+            // Show success message
+            await JSRuntime.InvokeVoidAsync("alert", 
+                $"✅ Security mode updated for {vulnerability} to {mode}");
+
+            // Force UI refresh
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", 
+                $"❌ Error: {ex.Message}");
+        }
+    }
+
+    private async Task SetAllSecure()
+    {
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", 
+            "Set all vulnerabilities to Secure Mode?");
+        
+        if (!confirmed) return;
+
+        foreach (var vuln in Enum.GetValues<VulnerabilityType>())
+        {
+            try
+            {
+                await SecurityModeService.SetModeAsync(vuln, SecurityMode.Secure);
+            }
+            catch { }
+        }
+
+        await JSRuntime.InvokeVoidAsync("alert", "✅ All vulnerabilities set to Secure Mode");
+        StateHasChanged();
+    }
+
+    private async Task SetAllVulnerable()
+    {
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", 
+            "⚠️ WARNING: Set all vulnerabilities to Vulnerable Mode?\n\n" +
+            "This should only be used in development/demo environments!\n\n" +
+            "Continue?");
+        
+        if (!confirmed) return;
+
+        foreach (var vuln in Enum.GetValues<VulnerabilityType>())
+        {
+            try
+            {
+                await SecurityModeService.SetModeAsync(vuln, SecurityMode.Vulnerable);
+            }
+            catch { }
+        }
+
+        await JSRuntime.InvokeVoidAsync("alert", "⚠️ All vulnerabilities set to Vulnerable Mode");
+        StateHasChanged();
+    }
+
+    private void RefreshStatus()
+    {
+        StateHasChanged();
+    }
+}

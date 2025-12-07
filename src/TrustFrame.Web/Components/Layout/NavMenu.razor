@@ -1,0 +1,47 @@
+﻿<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">
+            <strong>🛡️ TrustFrame</strong>
+            <small class="d-block" style="font-size: 0.7rem; opacity: 0.8;">Security Framework</small>
+        </a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span style="font-size: 1.2rem; margin-right: 0.5rem;">🏠</span> Home
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="vulnerabilities">
+                <span style="font-size: 1.2rem; margin-right: 0.5rem;">🔒</span> Vulnerability Labs
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="dashboard">
+                <span style="font-size: 1.2rem; margin-right: 0.5rem;">📊</span> Security Dashboard
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="admin">
+                <span style="font-size: 1.2rem; margin-right: 0.5rem;">⚙️</span> Admin Panel
+            </NavLink>
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.2); margin: 1rem 0;" />
+
+        <div class="nav-item px-3">
+            <small class="text-muted" style="opacity: 0.7; padding-left: 0.5rem;">
+                OWASP Top 10 (2025)
+            </small>
+        </div>
+    </nav>
+</div>
+

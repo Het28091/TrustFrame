@@ -1,0 +1,300 @@
+@page "/dashboard"
+@using TrustFrame.Core.Interfaces
+@using TrustFrame.Core.Enums
+@inject ISecurityEventLogger SecurityEventLogger
+@inject ISecurityModeService SecurityModeService
+
+<PageTitle>Security Dashboard - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="text-gradient">📊 Security Dashboard</h1>
+            <p class="text-muted">Real-time security monitoring and event tracking</p>
+        </div>
+        <button class="btn btn-primary" @onclick="RefreshData">
+            🔄 Refresh
+        </button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stats-number">@totalEvents</div>
+                        <div class="stats-label">Total Events</div>
+                    </div>
+                    <div style="font-size: 2.5rem;">📈</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stats-number" style="color: var(--warning-color);">@highSeverityCount</div>
+                        <div class="stats-label">High Severity</div>
+                    </div>
+                    <div style="font-size: 2.5rem;">⚠️</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stats-number" style="color: var(--danger-color);">@criticalCount</div>
+                        <div class="stats-label">Critical</div>
+                    </div>
+                    <div style="font-size: 2.5rem;">🚨</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stats-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stats-number" style="color: var(--success-color);">@resolvedCount</div>
+                        <div class="stats-label">Resolved</div>
+                    </div>
+                    <div style="font-size: 2.5rem;">✅</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Status Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">🔒 Security Configuration Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @foreach (var vuln in Enum.GetValues<VulnerabilityType>().OrderBy(v => v))
+                        {
+                            var currentMode = SecurityModeService?.GetMode(vuln) ?? SecurityMode.Secure;
+                            var details = VulnerabilityInfo.Details.ContainsKey(vuln) ? VulnerabilityInfo.Details[vuln] : null;
+                            var vulnCode = vuln.ToString().Substring(0, 3);
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex justify-content-between align-items-center p-3 rounded-lg" 
+                                     style="background-color: var(--light-color);">
+                                    <div>
+                                        <strong>@vulnCode</strong> - @(details?.Name ?? vuln.ToString().Replace("_", " "))
+                                    </div>
+                                    <span class="badge bg-@(currentMode == SecurityMode.Secure ? "success" : "danger")">
+                                        @currentMode
+                                    </span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Security Events -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📋 Recent Security Events</h5>
+                </div>
+                <div class="card-body">
+                    @if (recentEvents == null || !recentEvents.Any())
+                    {
+                        <div class="text-center py-5">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+                            <p class="text-muted">No security events recorded yet.</p>
+                            <p class="text-muted small">Security events will appear here as they occur.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Event Type</th>
+                                        <th>Severity</th>
+                                        <th>Vulnerability</th>
+                                        <th>User</th>
+                                        <th>Details</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var evt in recentEvents)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <small>@evt.CreatedAt.ToString("MM/dd HH:mm:ss")</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary">@evt.EventType</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-@GetSeverityColor(evt.Severity)">
+                                                    @evt.Severity
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if (evt.RelatedVulnerability.HasValue)
+                                                {
+                                                    <small>@evt.RelatedVulnerability.Value.ToString().Substring(0, 3)</small>
+                                                }
+                                                else
+                                                {
+                                                    <small class="text-muted">N/A</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                <small>@(evt.UserName ?? "System")</small>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    @(evt.Details?.Length > 50 
+                                                        ? evt.Details.Substring(0, 50) + "..." 
+                                                        : evt.Details ?? "N/A")
+                                                </small>
+                                            </td>
+                                            <td>
+                                                @if (evt.IsResolved)
+                                                {
+                                                    <span class="badge bg-success">Resolved</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning">Active</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Type Distribution -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Event Type Distribution</h5>
+                </div>
+                <div class="card-body">
+                    @if (recentEvents != null && recentEvents.Any())
+                    {
+                        var eventGroups = recentEvents
+                            .GroupBy(e => e.EventType)
+                            .OrderByDescending(g => g.Count())
+                            .Take(5);
+                        
+                        @foreach (var group in eventGroups)
+                        {
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span><small>@group.Key</small></span>
+                                    <span><strong>@group.Count()</strong></span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-info" 
+                                         style="width: @((group.Count() * 100.0) / totalEvents)%"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted small">No data available</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">⚡ Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/admin" class="btn btn-primary">
+                            ⚙️ Configure Security Settings
+                        </a>
+                        <a href="/vulnerabilities" class="btn btn-outline-primary">
+                            🔒 View Vulnerability Labs
+                        </a>
+                        <button class="btn btn-outline-secondary" @onclick="ExportEvents">
+                            📥 Export Events
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IEnumerable<TrustFrame.Core.Entities.SecurityEvent>? recentEvents;
+    private int totalEvents = 0;
+    private int highSeverityCount = 0;
+    private int criticalCount = 0;
+    private int resolvedCount = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        try
+        {
+            if (SecurityEventLogger != null)
+            {
+                recentEvents = await SecurityEventLogger.GetRecentEventsAsync(50);
+                totalEvents = recentEvents?.Count() ?? 0;
+                highSeverityCount = recentEvents?.Count(e => e.Severity == "High") ?? 0;
+                criticalCount = recentEvents?.Count(e => e.Severity == "Critical") ?? 0;
+                resolvedCount = recentEvents?.Count(e => e.IsResolved) ?? 0;
+            }
+        }
+        catch
+        {
+            // Handle errors gracefully
+        }
+    }
+
+    private async Task RefreshData()
+    {
+        await LoadData();
+        StateHasChanged();
+    }
+
+    private void ExportEvents()
+    {
+        // TODO: Implement event export functionality
+    }
+
+    private string GetSeverityColor(string? severity)
+    {
+        return severity?.ToLower() switch
+        {
+            "critical" => "danger",
+            "high" => "warning",
+            "medium" => "info",
+            "low" => "secondary",
+            _ => "secondary"
+        };
+    }
+}
