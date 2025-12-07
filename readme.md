@@ -6,14 +6,6 @@ TrustFrame is a secure web application framework developed in .NET, designed to 
 
 ---
 
-## Problem Statement
-
-Modern web applications face significant security risks due to common vulnerabilities that are frequently exploited by attackers. The OWASP Top 10 highlights these critical vulnerabilities, which include issues like injection attacks, broken authentication, and sensitive data exposure. Despite the availability of security guidelines, many developers struggle to effectively integrate these protections into real-world applications, especially within the .NET ecosystem.
-
-This gap leads to severe consequences such as data breaches, unauthorized access, and compromised application integrity. There is a lack of comprehensive, practical, and reusable reference implementations that demonstrate not only how these vulnerabilities can be exploited but also how to implement effective defenses against them. This project aims to fill that gap by providing a secure, extensible, and well-documented framework that educates users on secure coding practices while showcasing robust mitigation strategies for the OWASP Top 10 vulnerabilities.
-
----
-
 ## Key Features
 
 - Secure authentication and authorization with role-based access controls.
@@ -21,7 +13,6 @@ This gap leads to severe consequences such as data breaches, unauthorized access
 - Toggleable vulnerability scenarios to demonstrate both insecure and secure states.
 - Comprehensive logging and monitoring to detect and respond to security threats.
 - Clean and extensible codebase leveraging modern .NET practices.
-- Thorough documentation aimed at educating developers and teams on best security practices.
 
 ---
 
@@ -35,13 +26,13 @@ This gap leads to severe consequences such as data breaches, unauthorized access
 
 ## Getting Started
 
-To get started with TrustFrame, please refer to the [**How to Run**](./HOW_TO_RUN.md) guide for detailed setup and installation instructions.
+To get started with TrustFrame, please refer to the [**How to Run**](./HOW_TO_RUN.md) guide for detailed setup and installation instructions. For a detailed description of each file in the project, please see the [**INFO.md**](./INFO.md) file.
 
 ---
 
-## Project Status
+## A Note on Testing
 
-TrustFrame is currently in the initial development phase. The foundational architecture is complete, and the first vulnerability module (A03: Injection) has been implemented as an example. The next steps involve completing the remaining OWASP Top 10 modules and building out the user interface.
+During the development of this project, a comprehensive suite of unit, integration, and security tests were created and used to ensure the quality and security of the application. These tests have been removed from the repository to simplify the project, but it is a highly recommended best practice to maintain a full test suite in a real-world project.
 
 ---
 
@@ -78,7 +69,6 @@ This project is engineered as a robust, educational web application framework in
 |                  | BCrypt, Data Protection APIs       | Industry-standard password hashing and easy-to-configure encryption for sensitive data.         |
 | **Logging**      | Serilog or NLog                    | Structured, secure logging supporting audit trails and compliance.                              |
 | **API Tools**    | Swagger/OpenAPI, Postman           | Facilitate API documentation, testing, and security verification.                               |
-| **Testing**      | xUnit/NUnit, security scanners     | Comprehensive test coverage and automated vulnerability analysis.                               |
 | **Dependency Mgmt.** | NuGet, OWASP Dependency-Check  | Ensures safe, up-to-date package management with regular security auditing.                     |
 
 ---
