@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
+using TrustFrame.Core;
+using TrustFrame.Infrastructure;
 using TrustFrame.Core.Entities;
 using TrustFrame.Core.Enums;
 using TrustFrame.Core.Interfaces;
@@ -20,26 +23,35 @@ builder.Services.AddRazorComponents()
 
 // Add Database Context
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlite(builder.Configuration.GetConnectionString(Constants.DefaultConnectionStringName)));
 
-// Add Identity (simplified for now - can be expanded later)
-builder.Services.AddIdentityCore<IdentityUser>(options =>
+// Add Identity
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 {
-    // Password settings
-    options.Password.RequireDigit = true;
-    options.Password.RequireLowercase = true;
-    options.Password.RequireUppercase = true;
-    options.Password.RequireNonAlphanumeric = true;
-    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = builder.Configuration.GetValue<bool>("IdentitySettings:Password:RequireDigit");
+    options.Password.RequireLowercase = builder.Configuration.GetValue<bool>("IdentitySettings:Password:RequireLowercase");
+    options.Password.RequireUppercase = builder.Configuration.GetValue<bool>("IdentitySettings:Password:RequireUppercase");
+    options.Password.RequireNonAlphanumeric = builder.Configuration.GetValue<bool>("IdentitySettings:Password:RequireNonAlphanumeric");
+    options.Password.RequiredLength = builder.Configuration.GetValue<int>("IdentitySettings:Password:RequiredLength");
 
-    // User settings
-    options.User.RequireUniqueEmail = true;
+    options.User.RequireUniqueEmail = builder.Configuration.GetValue<bool>("IdentitySettings:User:RequireUniqueEmail");
 
-    // Lockout settings
-    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(builder.Configuration.GetValue<int>("IdentitySettings:Lockout:DefaultLockoutTimeSpanInMinutes"));
+    options.Lockout.MaxFailedAccessAttempts = builder.Configuration.GetValue<int>("IdentitySettings:Lockout:MaxFailedAccessAttempts");
 })
-.AddEntityFrameworkStores<ApplicationDbContext>();
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders()
+.AddDefaultUI();
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.HttpOnly = true;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+        options.LoginPath = "/Identity/Account/Login";
+        options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+        options.SlidingExpiration = true;
+    });
 
 // Add HttpContextAccessor for security event logging
 builder.Services.AddHttpContextAccessor();
@@ -66,48 +78,7 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 // Initialize database
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    try
-    {
-        var context = services.GetRequiredService<ApplicationDbContext>();
-        var logger = services.GetRequiredService<ILogger<Program>>();
-
-        // Apply database migrations
-        context.Database.Migrate();
-        logger.LogInformation("Database migrations applied successfully.");
-
-        // Ensure security settings are seeded (if not already present)
-        if (!context.SecuritySettings.Any())
-        {
-            var vulnerabilityTypes = Enum.GetValues<TrustFrame.Core.Enums.VulnerabilityType>();
-            var settings = new List<TrustFrame.Core.Entities.SecuritySetting>();
-
-            foreach (var vulnType in vulnerabilityTypes)
-            {
-                settings.Add(new TrustFrame.Core.Entities.SecuritySetting
-                {
-                    Id = Guid.NewGuid(),
-                    VulnerabilityType = vulnType,
-                    SecurityMode = TrustFrame.Core.Enums.SecurityMode.Secure,
-                    IsEnabled = true,
-                    Description = $"Security setting for {vulnType}",
-                    CreatedAt = DateTime.UtcNow
-                });
-            }
-
-            context.SecuritySettings.AddRange(settings);
-            context.SaveChanges();
-            logger.LogInformation("Security settings seeded successfully.");
-        }
-    }
-    catch (Exception ex)
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred initializing the database.");
-    }
-}
+DbInitializer.Initialize(app.Services);
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
