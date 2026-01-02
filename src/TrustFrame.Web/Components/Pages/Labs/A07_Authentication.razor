@@ -1,0 +1,244 @@
+@page "/labs/a07"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>A07: Authentication Failures - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-danger text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-key me-2"></i>A07: Identification and Authentication Failures
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">Previously: Broken Authentication</p>
+                        </div>
+                        <span class="badge bg-light text-danger px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A07_AuthenticationFailures].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A07_AuthenticationFailures].Description
+                            </p>
+                            
+                            <p>
+                                Authentication failures occur when application functions related to authentication and session management are implemented incorrectly, 
+                                allowing attackers to compromise passwords, keys, or session tokens, or to exploit other implementation flaws to assume other users' identities.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                Authentication failures typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>Weak Passwords:</strong> Allowing users to set weak, easily guessable passwords.</li>
+                                <li><strong>No Account Lockout:</strong> Failing to implement account lockout after multiple failed login attempts.</li>
+                                <li><strong>Session Fixation:</strong> Not regenerating session IDs after login, allowing session hijacking.</li>
+                                <li><strong>Credential Stuffing:</strong> Not protecting against automated attacks using lists of compromised credentials.</li>
+                                <li><strong>Missing MFA:</strong> Not implementing multi-factor authentication for sensitive accounts.</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A07_AuthenticationFailures].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-danger">
+                                <h5><i class="fas fa-skull-crossbones me-2"></i>Severity: High</h5>
+                                <p class="mb-0">
+                                    Authentication failures can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Complete account takeover</li>
+                                    <li>Unauthorized access to sensitive data</li>
+                                    <li>Identity theft and impersonation</li>
+                                    <li>Financial fraud and theft</li>
+                                    <li>Privilege escalation attacks</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A07_AuthenticationFailures].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>Strong Password Policies:</strong> Enforce minimum length, complexity, and prevent common passwords.</li>
+                                        <li><strong>Account Lockout:</strong> Implement progressive delays or temporary lockouts after failed attempts.</li>
+                                        <li><strong>Multi-Factor Authentication:</strong> Require MFA for sensitive accounts and operations.</li>
+                                        <li><strong>Secure Session Management:</strong> Use secure, random session IDs and regenerate after login.</li>
+                                        <li><strong>Password Hashing:</strong> Use strong, adaptive hashing algorithms (bcrypt, Argon2) with appropriate work factors.</li>
+                                        <li><strong>Rate Limiting:</strong> Implement rate limiting on authentication endpoints to prevent brute force attacks.</li>
+                                        <li><strong>Secure Password Recovery:</strong> Use secure password reset mechanisms that don't reveal account existence.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Code Example: Vulnerable vs Secure</h4>
+                            <div class="card mb-3 border-danger">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="fas fa-times-circle me-2"></i>Vulnerable Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: No account lockout
+public bool VerifyPassword(string username, string password)
+{
+    var user = _db.Users.FirstOrDefault(u => u.Username == username);
+    if (user == null) return false;
+    
+    // No lockout - attacker can brute force
+    return user.Password == password;  // Also plain text!
+}
+
+// Attacker can try thousands of passwords per second</code></pre>
+                                    <p class="text-danger mt-2 mb-0">
+                                        <strong>Problem:</strong> No account lockout allows unlimited brute force attempts. Plain text password storage is also a critical flaw.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4 border-success">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-check-circle me-2"></i>Secure Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// SECURE: Account lockout + proper hashing
+public async Task&lt;bool&gt; VerifyPassword(string username, string password)
+{
+    var user = await _db.Users.FirstOrDefaultAsync(u => u.Username == username);
+    if (user == null) return false;
+    
+    // Check lockout
+    if (user.FailedAttempts >= 5 && user.LockoutUntil > DateTime.UtcNow)
+    {
+        throw new AccountLockedException("Account locked. Try again later.");
+    }
+    
+    // Verify password hash
+    bool isValid = BCrypt.Verify(password, user.PasswordHash);
+    
+    if (!isValid)
+    {
+        user.FailedAttempts++;
+        if (user.FailedAttempts >= 5)
+            user.LockoutUntil = DateTime.UtcNow.AddMinutes(15);
+        await _db.SaveChangesAsync();
+        return false;
+    }
+    
+    // Reset on success
+    user.FailedAttempts = 0;
+    await _db.SaveChangesAsync();
+    return true;
+}</code></pre>
+                                    <p class="text-success mt-2 mb-0">
+                                        <strong>Solution:</strong> Implement account lockout after failed attempts, use proper password hashing, and track authentication attempts.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Authentication</p>
+                                    <p><strong>OWASP Rank:</strong> #7 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Common</p>
+                                    <p><strong>Detectability:</strong> Easy</p>
+                                    <p><strong>Exploitability:</strong> Moderate</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Test password policies</li>
+                                        <li>Verify account lockout</li>
+                                        <li>Check session management</li>
+                                        <li>Test MFA implementation</li>
+                                        <li>Review password storage</li>
+                                        <li>Test brute force protection</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>Authentication Cheat Sheet
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "Weak passwords" => "Allowing users to set easily guessable passwords without proper complexity requirements.",
+            "Session fixation" => "Not regenerating session IDs after login, allowing attackers to hijack user sessions.",
+            "Credential stuffing" => "Automated attacks using lists of compromised usernames and passwords from data breaches.",
+            "Missing multi-factor authentication" => "Not requiring additional authentication factors beyond passwords for sensitive accounts.",
+            _ => "An authentication vulnerability that allows unauthorized access to user accounts."
+        };
+    }
+}

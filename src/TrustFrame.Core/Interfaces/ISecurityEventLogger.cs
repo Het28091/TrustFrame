@@ -17,5 +17,18 @@ public interface ISecurityEventLogger
 
     Task<IEnumerable<SecurityEvent>> GetEventsByTypeAsync(SecurityEventType eventType, int count = 100);
 
-    Task<IEnumerable<SecurityEvent>> GetEventsByVulnerabilityAsync(VulnerabilityType vulnerability, int count = 100);
-}
+        Task<IEnumerable<SecurityEvent>> GetEventsByVulnerabilityAsync(
+
+            VulnerabilityType vulnerability,
+
+            int count = 100);
+
+    
+
+        Task<Dictionary<string, int>> GetEventStatisticsAsync();
+
+        
+
+        Task<IEnumerable<SecurityEvent>> GetEventsBySeverityAsync(string severity, int count = 100);
+
+    }

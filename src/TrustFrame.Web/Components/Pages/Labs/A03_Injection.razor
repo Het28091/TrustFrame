@@ -1,0 +1,232 @@
+@page "/labs/a03"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>A03: Injection - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-danger text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-database me-2"></i>A03: Injection
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">OWASP Top 10 (2025) - Critical Security Risk</p>
+                        </div>
+                        <span class="badge bg-light text-danger px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A03_Injection].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A03_Injection].Description
+                            </p>
+                            
+                            <p>
+                                Injection attacks occur when untrusted data is sent to an interpreter as part of a command or query. 
+                                The attacker's hostile data tricks the interpreter into executing unintended commands or accessing unauthorized data. 
+                                Injection flaws are very prevalent, particularly in legacy code, and are often found in SQL, LDAP, XPath, NoSQL queries, 
+                                OS commands, XML parsers, SMTP headers, and more.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                Injection vulnerabilities typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>String Concatenation:</strong> Building queries or commands by concatenating user input directly into strings.</li>
+                                <li><strong>Lack of Input Validation:</strong> Not validating or sanitizing user input before processing.</li>
+                                <li><strong>Trusting User Input:</strong> Treating user-supplied data as safe without proper escaping or parameterization.</li>
+                                <li><strong>Missing Context-Aware Encoding:</strong> Not using context-appropriate encoding for different interpreters.</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A03_Injection].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-danger">
+                                <h5><i class="fas fa-skull-crossbones me-2"></i>Severity: Critical</h5>
+                                <p class="mb-0">
+                                    Injection attacks can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Complete database compromise and data theft</li>
+                                    <li>Authentication bypass and unauthorized access</li>
+                                    <li>Remote code execution on the server</li>
+                                    <li>Data loss, corruption, or deletion</li>
+                                    <li>Complete system takeover</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A03_Injection].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>Use Parameterized Queries:</strong> Always use prepared statements or parameterized queries instead of string concatenation.</li>
+                                        <li><strong>Input Validation:</strong> Validate all input on the server-side using whitelist validation where possible.</li>
+                                        <li><strong>Use ORM Frameworks:</strong> Object-Relational Mapping frameworks (Entity Framework, Hibernate) automatically handle parameterization.</li>
+                                        <li><strong>Least Privilege:</strong> Database accounts should have minimal required privileges, never use admin accounts.</li>
+                                        <li><strong>Escape Special Characters:</strong> When parameterization isn't possible, properly escape special characters for the specific interpreter.</li>
+                                        <li><strong>Use Stored Procedures:</strong> Stored procedures can help, but must be called safely without dynamic SQL.</li>
+                                        <li><strong>Regular Security Testing:</strong> Use automated tools and manual testing to identify injection vulnerabilities.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Code Example: Vulnerable vs Secure</h4>
+                            <div class="card mb-3 border-danger">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="fas fa-times-circle me-2"></i>Vulnerable Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: String concatenation
+public List&lt;User&gt; SearchUsers(string searchTerm)
+{
+    // DANGEROUS: Direct string concatenation
+    string query = $"SELECT * FROM Users WHERE Name = '{searchTerm}'";
+    return _db.ExecuteQuery(query);
+}
+
+// Attacker can input: ' OR '1'='1
+// Resulting query: SELECT * FROM Users WHERE Name = '' OR '1'='1'
+// This returns ALL users!</code></pre>
+                                    <p class="text-danger mt-2 mb-0">
+                                        <strong>Problem:</strong> User input is directly concatenated into SQL, allowing attackers to inject malicious SQL code.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4 border-success">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-check-circle me-2"></i>Secure Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// SECURE: Parameterized query
+public List&lt;User&gt; SearchUsers(string searchTerm)
+{
+    // Safe: Parameters are automatically escaped
+    return _db.Users
+        .Where(u => u.Name.Contains(searchTerm))
+        .ToList();
+}
+
+// Or with raw SQL (Entity Framework):
+var users = _db.Users
+    .FromSqlRaw("SELECT * FROM Users WHERE Name = {0}", searchTerm)
+    .ToList();
+
+// Parameters are automatically escaped and safe</code></pre>
+                                    <p class="text-success mt-2 mb-0">
+                                        <strong>Solution:</strong> Use parameterized queries or ORM frameworks that automatically handle parameterization and prevent injection.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Injection</p>
+                                    <p><strong>OWASP Rank:</strong> #3 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Very Common</p>
+                                    <p><strong>Detectability:</strong> Easy</p>
+                                    <p><strong>Exploitability:</strong> Easy</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Test SQL injection</li>
+                                        <li>Test NoSQL injection</li>
+                                        <li>Test command injection</li>
+                                        <li>Test LDAP injection</li>
+                                        <li>Test XPath injection</li>
+                                        <li>Review input validation</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A03_2021-Injection/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>SQL Injection Prevention
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "SQL Injection" => "Injecting malicious SQL code into database queries to access or manipulate data.",
+            "NoSQL Injection" => "Exploiting NoSQL databases (MongoDB, CouchDB) by injecting malicious queries.",
+            "Command Injection" => "Executing arbitrary operating system commands through vulnerable application functions.",
+            "LDAP Injection" => "Injecting malicious LDAP queries to access unauthorized directory information.",
+            "XPath Injection" => "Manipulating XPath queries in XML-based applications to access unauthorized data.",
+            _ => "A common injection vulnerability that allows unauthorized access or code execution."
+        };
+    }
+}

@@ -1,0 +1,225 @@
+@page "/labs/a01"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject ISecurityModeService SecurityModeService
+
+<PageTitle>A01: Broken Access Control - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-danger text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-shield-alt me-2"></i>A01: Broken Access Control
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">OWASP Top 10 (2025) - Critical Security Risk</p>
+                        </div>
+                        <span class="badge bg-light text-danger px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A01_BrokenAccessControl].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A01_BrokenAccessControl].Description
+                            </p>
+                            
+                            <p>
+                                Broken Access Control occurs when restrictions on what authenticated users are allowed to do are not properly enforced. 
+                                Attackers can exploit these flaws to access unauthorized functionality or data, such as accessing other users' accounts, 
+                                viewing sensitive files, modifying other users' data, changing access rights, etc.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                Access control vulnerabilities typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>Missing Authorization Checks:</strong> The application fails to verify if a user has permission to access a resource before allowing the action.</li>
+                                <li><strong>Insecure Direct Object References (IDOR):</strong> Users can access resources by directly referencing object identifiers (like file IDs, user IDs) without proper authorization.</li>
+                                <li><strong>Privilege Escalation:</strong> Users can elevate their privileges to access functionality reserved for higher-privileged users.</li>
+                                <li><strong>Horizontal vs Vertical Escalation:</strong> Horizontal escalation allows accessing resources of other users at the same level, while vertical escalation grants access to higher-privileged functions.</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A01_BrokenAccessControl].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-danger">
+                                <h5><i class="fas fa-skull-crossbones me-2"></i>Severity: High</h5>
+                                <p class="mb-0">
+                                    Broken Access Control can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Unauthorized access to sensitive user data</li>
+                                    <li>Data breaches and privacy violations</li>
+                                    <li>Financial fraud and theft</li>
+                                    <li>System compromise and data manipulation</li>
+                                    <li>Compliance violations (GDPR, HIPAA, etc.)</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A01_BrokenAccessControl].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>Implement Role-Based Access Control (RBAC):</strong> Assign users to roles and grant permissions based on roles.</li>
+                                        <li><strong>Use Principle of Least Privilege:</strong> Grant users only the minimum permissions necessary to perform their tasks.</li>
+                                        <li><strong>Validate Permissions on Every Request:</strong> Don't rely on client-side checks; always verify permissions server-side.</li>
+                                        <li><strong>Use Indirect Object References:</strong> Instead of exposing direct IDs, use mapped references that are validated against the user's permissions.</li>
+                                        <li><strong>Implement Access Control Lists (ACLs):</strong> Maintain explicit lists of who can access what resources.</li>
+                                        <li><strong>Log Access Attempts:</strong> Monitor and log all access control decisions for security auditing.</li>
+                                        <li><strong>Regular Security Testing:</strong> Conduct penetration testing and code reviews to identify access control flaws.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Code Example: Vulnerable vs Secure</h4>
+                            <div class="card mb-3 border-danger">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="fas fa-times-circle me-2"></i>Vulnerable Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: No authorization check
+public async Task&lt;Document&gt; GetDocument(Guid documentId)
+{
+    // Directly returns document without checking ownership
+    return await _context.Documents.FindAsync(documentId);
+}</code></pre>
+                                    <p class="text-danger mt-2 mb-0">
+                                        <strong>Problem:</strong> Any user can access any document by guessing or enumerating document IDs.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4 border-success">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-check-circle me-2"></i>Secure Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// SECURE: Authorization check included
+public async Task&lt;Document&gt; GetDocument(Guid documentId, string userId)
+{
+    // Verify user owns the document
+    var document = await _context.Documents
+        .FirstOrDefaultAsync(d => d.Id == documentId && d.OwnerId == userId);
+    
+    if (document == null)
+    {
+        throw new UnauthorizedAccessException("Access denied");
+    }
+    
+    return document;
+}</code></pre>
+                                    <p class="text-success mt-2 mb-0">
+                                        <strong>Solution:</strong> Always verify user permissions before returning sensitive data.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Access Control</p>
+                                    <p><strong>OWASP Rank:</strong> #1 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Very Common</p>
+                                    <p><strong>Detectability:</strong> Easy</p>
+                                    <p><strong>Exploitability:</strong> Easy</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Test direct object references</li>
+                                        <li>Verify role-based access</li>
+                                        <li>Check for missing authorization</li>
+                                        <li>Test privilege escalation</li>
+                                        <li>Verify API endpoint access</li>
+                                        <li>Test file access controls</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A01_2021-Broken_Access_Control/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>Authorization Cheat Sheet
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "Vertical privilege escalation" => "A regular user gains administrative privileges to access restricted functionality.",
+            "Horizontal privilege escalation" => "A user accesses resources belonging to another user at the same privilege level.",
+            "IDOR (Insecure Direct Object References)" => "Users can access resources by manipulating object identifiers in URLs or API calls.",
+            "Missing function level access control" => "The application fails to verify user permissions before allowing access to sensitive functions.",
+            _ => "A common access control vulnerability that allows unauthorized access to resources."
+        };
+    }
+}

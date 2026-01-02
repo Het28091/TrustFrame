@@ -1,0 +1,253 @@
+@page "/labs/a10"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>A10: Server-Side Request Forgery (SSRF) - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-danger text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-network-wired me-2"></i>A10: Server-Side Request Forgery (SSRF)
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">OWASP Top 10 (2025) - Network-Based Attacks</p>
+                        </div>
+                        <span class="badge bg-light text-danger px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A10_SSRF].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A10_SSRF].Description
+                            </p>
+                            
+                            <p>
+                                SSRF flaws occur when a web application fetches a remote resource without validating the user-supplied URL. 
+                                This allows attackers to make the server-side application send requests to an unintended location, 
+                even if it's protected by a firewall, VPN, or other network access control list (ACL). 
+                SSRF attacks can target internal services, cloud metadata APIs, or other systems that should not be accessible from the internet.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                SSRF vulnerabilities typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>Unvalidated URL Fetching:</strong> Applications fetch URLs provided by users without proper validation.</li>
+                                <li><strong>Internal Network Access:</strong> Applications can access internal networks that should be protected.</li>
+                                <li><strong>Cloud Metadata API Access:</strong> Applications can access cloud provider metadata services.</li>
+                                <li><strong>Port Scanning:</strong> Applications can be used to scan internal network ports.</li>
+                                <li><strong>Protocol Confusion:</strong> Applications accept various URL schemes (file://, gopher://, etc.).</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A10_SSRF].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-danger">
+                                <h5><i class="fas fa-skull-crossbones me-2"></i>Severity: High</h5>
+                                <p class="mb-0">
+                                    SSRF attacks can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Access to internal services and APIs</li>
+                                    <li>Cloud metadata API exploitation</li>
+                                    <li>Internal network reconnaissance</li>
+                                    <li>Bypass of network security controls</li>
+                                    <li>Remote code execution in some cases</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A10_SSRF].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>URL Validation:</strong> Validate and sanitize all user-provided URLs before fetching.</li>
+                                        <li><strong>Allowlists:</strong> Use allowlists of permitted domains and URLs instead of blocklists.</li>
+                                        <li><strong>Network Segmentation:</strong> Isolate internal services and restrict outbound network access.</li>
+                                        <li><strong>Disable Internal Schemes:</strong> Block internal URL schemes (file://, gopher://, etc.).</li>
+                                        <li><strong>Use Outbound Proxies:</strong> Route outbound requests through controlled proxies with filtering.</li>
+                                        <li><strong>Restrict Protocols:</strong> Only allow HTTP/HTTPS protocols, block others.</li>
+                                        <li><strong>Response Validation:</strong> Validate responses from fetched URLs before processing.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Code Example: Vulnerable vs Secure</h4>
+                            <div class="card mb-3 border-danger">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="fas fa-times-circle me-2"></i>Vulnerable Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: No URL validation
+public async Task&lt;string&gt; FetchUrl(string url)
+{
+    using var client = new HttpClient();
+    var response = await client.GetAsync(url);
+    return await response.Content.ReadAsStringAsync();
+}
+
+// Attacker can request:
+// http://localhost:5000/admin
+// http://169.254.169.254/latest/meta-data/ (AWS metadata)
+// file:///etc/passwd</code></pre>
+                                    <p class="text-danger mt-2 mb-0">
+                                        <strong>Problem:</strong> No validation allows attackers to access internal services, localhost, cloud metadata APIs, or local files.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4 border-success">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-check-circle me-2"></i>Secure Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// SECURE: URL validation and allowlist
+private static readonly HashSet&lt;string&gt; AllowedDomains = 
+    new() { "example.com", "trusted-api.com" };
+
+public async Task&lt;string&gt; FetchUrl(string url)
+{
+    if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+        throw new ArgumentException("Invalid URL");
+    
+    // Only allow HTTPS
+    if (uri.Scheme != "https")
+        throw new SecurityException("Only HTTPS allowed");
+    
+    // Block internal IPs
+    if (IsInternalIp(uri.Host))
+        throw new SecurityException("Internal IPs not allowed");
+    
+    // Check allowlist
+    if (!AllowedDomains.Contains(uri.Host))
+        throw new SecurityException("Domain not allowed");
+    
+    using var client = new HttpClient();
+    var response = await client.GetAsync(url);
+    return await response.Content.ReadAsStringAsync();
+}
+
+private bool IsInternalIp(string host)
+{
+    // Check for localhost, private IPs, etc.
+    return host == "localhost" || 
+           host == "127.0.0.1" || 
+           host.StartsWith("192.168.") ||
+           host.StartsWith("10.") ||
+           host.StartsWith("172.16.");
+}</code></pre>
+                                    <p class="text-success mt-2 mb-0">
+                                        <strong>Solution:</strong> Validate URLs, use allowlists, block internal IPs, restrict protocols, and implement network segmentation.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Network</p>
+                                    <p><strong>OWASP Rank:</strong> #10 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Common</p>
+                                    <p><strong>Detectability:</strong> Moderate</p>
+                                    <p><strong>Exploitability:</strong> Moderate</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Test URL validation</li>
+                                        <li>Try localhost access</li>
+                                        <li>Test internal IPs</li>
+                                        <li>Check cloud metadata APIs</li>
+                                        <li>Test protocol schemes</li>
+                                        <li>Review network access</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>SSRF Prevention Cheat Sheet
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "Unvalidated URL fetching" => "Applications fetch URLs from user input without validating or restricting the target.",
+            "Internal network access" => "SSRF allows accessing internal services that should not be accessible from the internet.",
+            "Cloud metadata API access" => "Accessing cloud provider metadata APIs (AWS, Azure, GCP) to retrieve credentials or configuration.",
+            "Port scanning" => "Using SSRF to scan internal network ports and discover services.",
+            _ => "A network-based attack that allows accessing internal or restricted resources."
+        };
+    }
+}

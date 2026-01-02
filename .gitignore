@@ -292,6 +292,8 @@ userdata/
 **/userdata/
 data/
 **/data/
+!src/TrustFrame.Infrastructure/Data/
+!src/TrustFrame.Infrastructure/Data/ApplicationDbContext.cs
 
 # Session data
 sessions/

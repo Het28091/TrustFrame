@@ -1,0 +1,250 @@
+@page "/labs/a02"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject ISecurityModeService SecurityModeService
+
+<PageTitle>A02: Cryptographic Failures - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-lock me-2"></i>A02: Cryptographic Failures
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">Previously: Sensitive Data Exposure</p>
+                        </div>
+                        <span class="badge bg-dark text-warning px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A02_CryptographicFailures].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A02_CryptographicFailures].Description
+                            </p>
+                            
+                            <p>
+                                Cryptographic failures occur when sensitive data is not properly protected through encryption, hashing, or other cryptographic mechanisms. 
+                                This vulnerability category focuses on failures related to cryptography rather than just data exposure, emphasizing the importance of 
+                                proper cryptographic implementation throughout the application lifecycle.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                Cryptographic failures typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>Weak Encryption Algorithms:</strong> Using outdated or weak encryption algorithms (e.g., DES, MD5, SHA-1) that can be easily broken.</li>
+                                <li><strong>Plain Text Storage:</strong> Storing sensitive data (passwords, credit cards, SSNs) in plain text without encryption.</li>
+                                <li><strong>Insecure Key Management:</strong> Hardcoding encryption keys, using weak keys, or improper key rotation practices.</li>
+                                <li><strong>Missing Encryption in Transit:</strong> Transmitting sensitive data over unencrypted connections (HTTP instead of HTTPS).</li>
+                                <li><strong>Inadequate Hashing:</strong> Using fast hashing algorithms for passwords instead of slow, adaptive algorithms like bcrypt or Argon2.</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A02_CryptographicFailures].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-danger">
+                                <h5><i class="fas fa-skull-crossbones me-2"></i>Severity: High</h5>
+                                <p class="mb-0">
+                                    Cryptographic failures can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Complete exposure of sensitive user data</li>
+                                    <li>Identity theft and financial fraud</li>
+                                    <li>Compliance violations (PCI-DSS, GDPR)</li>
+                                    <li>Reputation damage and loss of trust</li>
+                                    <li>Legal liability and regulatory fines</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A02_CryptographicFailures].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>Use Strong Algorithms:</strong> AES-256 for encryption, SHA-256+ for hashing, RSA 2048+ or ECDSA for signatures.</li>
+                                        <li><strong>Password Hashing:</strong> Use bcrypt, Argon2, or PBKDF2 with appropriate work factors (10+ rounds for bcrypt).</li>
+                                        <li><strong>Encrypt at Rest:</strong> Encrypt sensitive data in databases using database-level encryption or application-level encryption.</li>
+                                        <li><strong>Encrypt in Transit:</strong> Always use HTTPS/TLS 1.2+ for all communications, enforce HSTS.</li>
+                                        <li><strong>Secure Key Management:</strong> Use key management services (AWS KMS, Azure Key Vault), never hardcode keys, implement key rotation.</li>
+                                        <li><strong>Don't Store What You Don't Need:</strong> Minimize data collection and retention of sensitive information.</li>
+                                        <li><strong>Regular Security Audits:</strong> Review cryptographic implementations and update deprecated algorithms.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Code Example: Vulnerable vs Secure</h4>
+                            <div class="card mb-3 border-danger">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="fas fa-times-circle me-2"></i>Vulnerable Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: Plain text storage
+public void SavePassword(string username, string password)
+{
+    // Storing password in plain text!
+    _db.Users.Add(new User 
+    { 
+        Username = username, 
+        Password = password  // NEVER DO THIS!
+    });
+}
+
+// VULNERABLE: Weak encryption
+string encrypted = Convert.ToBase64String(
+    Encoding.UTF8.GetBytes(data));  // Base64 is NOT encryption!</code></pre>
+                                    <p class="text-danger mt-2 mb-0">
+                                        <strong>Problem:</strong> Passwords stored in plain text can be read by anyone with database access. Base64 is encoding, not encryption.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4 border-success">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-check-circle me-2"></i>Secure Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// SECURE: Proper password hashing
+using BCrypt.Net;
+
+public void SavePassword(string username, string password)
+{
+    // Hash password with bcrypt (includes salt automatically)
+    string hashedPassword = BCrypt.HashPassword(password, 12);
+    
+    _db.Users.Add(new User 
+    { 
+        Username = username, 
+        PasswordHash = hashedPassword
+    });
+}
+
+// SECURE: Proper encryption
+using System.Security.Cryptography;
+
+public string EncryptData(string data, byte[] key)
+{
+    using (Aes aes = Aes.Create())
+    {
+        aes.Key = key;
+        aes.Mode = CipherMode.CBC;
+        aes.Padding = PaddingMode.PKCS7;
+        
+        // Encrypt and return base64 string
+        // ... encryption logic
+    }
+}</code></pre>
+                                    <p class="text-success mt-2 mb-0">
+                                        <strong>Solution:</strong> Use proper cryptographic libraries (bcrypt for passwords, AES for encryption) with appropriate configurations.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Cryptography</p>
+                                    <p><strong>OWASP Rank:</strong> #2 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Common</p>
+                                    <p><strong>Detectability:</strong> Easy</p>
+                                    <p><strong>Exploitability:</strong> Moderate</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Check for plain text passwords</li>
+                                        <li>Verify encryption algorithms</li>
+                                        <li>Test HTTPS enforcement</li>
+                                        <li>Review key management</li>
+                                        <li>Check password hashing</li>
+                                        <li>Verify data at rest encryption</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A02_2021-Cryptographic_Failures/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>Password Storage Cheat Sheet
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "Weak encryption algorithms" => "Using outdated algorithms like DES or MD5 that can be easily broken with modern computing power.",
+            "Plain text storage of sensitive data" => "Storing passwords, credit cards, or personal information without any encryption or hashing.",
+            "Insecure key management" => "Hardcoding encryption keys in source code, using weak keys, or failing to rotate keys regularly.",
+            "Missing encryption in transit" => "Transmitting sensitive data over unencrypted HTTP connections instead of HTTPS/TLS.",
+            _ => "A common cryptographic vulnerability that exposes sensitive data."
+        };
+    }
+}

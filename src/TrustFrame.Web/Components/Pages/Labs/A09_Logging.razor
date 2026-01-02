@@ -1,0 +1,203 @@
+@page "/labs/a09"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>A09: Security Logging and Monitoring Failures - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-info text-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-clipboard-list me-2"></i>A09: Security Logging and Monitoring Failures
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">OWASP Top 10 (2025) - Observability Gaps</p>
+                        </div>
+                        <span class="badge bg-dark text-info px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A09_SecurityLoggingFailures].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A09_SecurityLoggingFailures].Description
+                            </p>
+                            
+                            <p>
+                                Insufficient logging and monitoring, coupled with missing or ineffective integration with incident response, 
+                                allows attackers to further attack systems, maintain persistence, pivot to more systems, and tamper, extract, or destroy data. 
+                                Most breach studies show the time to detect a breach is over 200 days, typically detected by external parties rather than internal processes or monitoring.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                Logging and monitoring failures typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>Missing Security Logs:</strong> Security events are not logged, making attacks undetectable.</li>
+                                <li><strong>Insufficient Monitoring:</strong> Logs are collected but not monitored or analyzed in real-time.</li>
+                                <li><strong>No Alerting System:</strong> No automated alerts for suspicious activities or security events.</li>
+                                <li><strong>Logs Not Reviewed:</strong> Logs are stored but never reviewed or analyzed.</li>
+                                <li><strong>Inadequate Log Retention:</strong> Logs are not retained long enough for forensic analysis.</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A09_SecurityLoggingFailures].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-warning">
+                                <h5><i class="fas fa-exclamation-triangle me-2"></i>Severity: Medium to High</h5>
+                                <p class="mb-0">
+                                    Logging and monitoring failures can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Undetected security breaches</li>
+                                    <li>Extended attacker persistence</li>
+                                    <li>Delayed incident response</li>
+                                    <li>Inability to investigate incidents</li>
+                                    <li>Compliance violations</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A09_SecurityLoggingFailures].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>Comprehensive Logging:</strong> Log all security events including authentication, authorization, data access, and administrative actions.</li>
+                                        <li><strong>Real-Time Monitoring:</strong> Implement real-time log monitoring and analysis using SIEM tools.</li>
+                                        <li><strong>Automated Alerting:</strong> Set up automated alerts for suspicious activities, failed logins, and security events.</li>
+                                        <li><strong>Log Retention:</strong> Retain logs for an appropriate period (typically 90 days minimum, longer for compliance).</li>
+                                        <li><strong>Log Integrity:</strong> Protect logs from tampering using write-once storage or cryptographic integrity checks.</li>
+                                        <li><strong>Centralized Logging:</strong> Centralize logs from all systems for easier analysis and correlation.</li>
+                                        <li><strong>Regular Reviews:</strong> Regularly review and analyze logs to identify security incidents and trends.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">What to Log</h4>
+                            <div class="card mb-4 border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-list-check me-2"></i>Security Events to Log</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li>✓ Authentication attempts (success and failure)</li>
+                                        <li>✓ Authorization failures and access denials</li>
+                                        <li>✓ Data access and modifications</li>
+                                        <li>✓ Administrative actions and privilege escalations</li>
+                                        <li>✓ Security configuration changes</li>
+                                        <li>✓ Input validation failures</li>
+                                        <li>✓ Session management events</li>
+                                        <li>✓ API access and rate limiting events</li>
+                                        <li>✓ File system access and modifications</li>
+                                        <li>✓ Network connections and suspicious activities</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Monitoring</p>
+                                    <p><strong>OWASP Rank:</strong> #9 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Common</p>
+                                    <p><strong>Detectability:</strong> Moderate</p>
+                                    <p><strong>Exploitability:</strong> Easy</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Review logging implementation</li>
+                                        <li>Test log monitoring</li>
+                                        <li>Verify alerting system</li>
+                                        <li>Check log retention</li>
+                                        <li>Review log analysis</li>
+                                        <li>Test incident response</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>Logging Cheat Sheet
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "Missing security logs" => "Security events are not logged, making attacks completely undetectable.",
+            "Insufficient monitoring" => "Logs are collected but not monitored or analyzed, allowing attacks to go unnoticed.",
+            "No alerting system" => "No automated alerts for suspicious activities, delaying incident detection and response.",
+            "Logs not reviewed" => "Logs are stored but never reviewed or analyzed, providing no security value.",
+            _ => "A monitoring failure that prevents detection and response to security incidents."
+        };
+    }
+}

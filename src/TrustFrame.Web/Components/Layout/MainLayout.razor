@@ -6,18 +6,29 @@
     </div>
 
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+        <div class="top-row">
+            <div class="d-flex align-items-center gap-3">
+                <LoginDisplay />
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="https://learn.microsoft.com/aspnet/core/" target="_blank" class="text-decoration-none">
+                    <i class="fas fa-info-circle me-1"></i>About
+                </a>
+            </div>
         </div>
 
-        <article class="content px-4">
+        <article class="content">
             @Body
         </article>
     </main>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <strong><i class="fas fa-exclamation-triangle me-2"></i>An unhandled error has occurred.</strong>
+            <a href="." class="reload ms-3 text-decoration-none fw-bold">Reload</a>
+        </div>
+        <span class="dismiss">×</span>
+    </div>
 </div>

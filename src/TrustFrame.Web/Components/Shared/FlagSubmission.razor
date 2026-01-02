@@ -1,0 +1,125 @@
+@using TrustFrame.Core.Enums
+@using TrustFrame.Web.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject LabProgressService LabProgressService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using System.Security.Claims
+
+<div class="card mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);">
+    <div class="card-body p-4">
+        <h5 class="card-title text-success mb-3 d-flex align-items-center gap-2">
+            <i class="fas fa-flag-checkered fa-lg"></i> 
+            <span>Submit Flag</span>
+            @if (IsSolved)
+            {
+                <span class="badge bg-success ms-auto">
+                    <i class="fas fa-check-circle me-1"></i>Solved
+                </span>
+            }
+        </h5>
+        <p class="card-text small text-muted mb-3">Found the hidden flag? Enter it below to complete this room and earn your badge!</p>
+        
+        @if (IsSolved)
+        {
+            <div class="alert alert-success border-0 shadow-sm mb-0">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-trophy fa-2x text-warning"></i>
+                    <div>
+                        <strong><i class="fas fa-check-circle me-1"></i>Congratulations!</strong>
+                        <p class="mb-0 mt-1">You have successfully solved this lab. Great work!</p>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="input-group input-group-lg mb-3">
+                <span class="input-group-text bg-white border-end-0">
+                    <i class="fas fa-key text-primary"></i>
+                </span>
+                <input type="text" 
+                       class="form-control border-start-0" 
+                       @bind="SubmittedFlag" 
+                       @bind:event="oninput"
+                       placeholder="FLAG{...}" 
+                       @onkeypress="@(e => { if (e.Key == "Enter") SubmitFlag(); })" />
+                <button class="btn btn-success px-4" 
+                        @onclick="SubmitFlag" 
+                        disabled="@IsSubmitting">
+                    @if (IsSubmitting)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        <span>Submitting...</span>
+                    }
+                    else
+                    {
+                        <i class="fas fa-paper-plane me-2"></i>
+                        <span>Submit</span>
+                    }
+                </button>
+            </div>
+            @if (!string.IsNullOrEmpty(Message))
+            {
+                <div class="alert alert-danger border-0 shadow-sm mb-0 d-flex align-items-center gap-2">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span class="small">@Message</span>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public VulnerabilityType Vulnerability { get; set; }
+    [Parameter] public string CorrectFlag { get; set; } = "";
+    [Parameter] public EventCallback OnSolved { get; set; }
+
+    private string SubmittedFlag = "";
+    private bool IsSolved = false;
+    private bool IsSubmitting = false;
+    private string Message = "";
+    private string UserId = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        UserId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+
+        if (!string.IsNullOrEmpty(UserId))
+        {
+            var progress = await LabProgressService.GetProgressAsync(UserId, Vulnerability);
+            if (progress != null && progress.IsSolved)
+            {
+                IsSolved = true;
+            }
+        }
+    }
+
+    private async Task SubmitFlag()
+    {
+        if (string.IsNullOrWhiteSpace(SubmittedFlag)) return;
+        
+        IsSubmitting = true;
+        Message = "";
+
+        try
+        {
+            var result = await LabProgressService.SubmitFlagAsync(UserId, Vulnerability, SubmittedFlag, CorrectFlag);
+            if (result)
+            {
+                IsSolved = true;
+                await OnSolved.InvokeAsync();
+            }
+            else
+            {
+                Message = "Incorrect flag. Try again!";
+            }
+        }
+        catch (Exception ex)
+        {
+            Message = "Error submitting flag: " + ex.Message;
+        }
+
+        IsSubmitting = false;
+    }
+}

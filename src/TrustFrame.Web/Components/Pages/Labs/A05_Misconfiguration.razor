@@ -1,0 +1,203 @@
+@page "/labs/a05"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>A05: Security Misconfiguration - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-info text-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-cog me-2"></i>A05: Security Misconfiguration
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">OWASP Top 10 (2025) - Configuration Errors</p>
+                        </div>
+                        <span class="badge bg-dark text-info px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A05_SecurityMisconfiguration].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A05_SecurityMisconfiguration].Description
+                            </p>
+                            
+                            <p>
+                                Security misconfiguration is the most commonly seen issue, often due to insecure default configurations, incomplete or ad-hoc configurations, 
+                                open cloud storage, misconfigured HTTP headers, and verbose error messages containing sensitive information. 
+                                Not only must all operating systems, frameworks, libraries, and applications be securely configured, but they must be patched and upgraded in a timely fashion.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                Security misconfigurations typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>Default Credentials:</strong> Using default usernames and passwords that are publicly known.</li>
+                                <li><strong>Exposed Debug Information:</strong> Leaving debug mode enabled in production, exposing stack traces and internal details.</li>
+                                <li><strong>Unnecessary Features Enabled:</strong> Enabling unnecessary features, services, or ports that increase attack surface.</li>
+                                <li><strong>Insecure HTTP Headers:</strong> Missing security headers like CSP, HSTS, X-Frame-Options, etc.</li>
+                                <li><strong>Verbose Error Messages:</strong> Error messages that reveal sensitive information about the system.</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A05_SecurityMisconfiguration].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-warning">
+                                <h5><i class="fas fa-exclamation-triangle me-2"></i>Severity: Medium to High</h5>
+                                <p class="mb-0">
+                                    Security misconfigurations can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Unauthorized access through default credentials</li>
+                                    <li>Information disclosure through debug pages</li>
+                                    <li>Increased attack surface from unnecessary features</li>
+                                    <li>Cross-site scripting and clickjacking vulnerabilities</li>
+                                    <li>System enumeration and reconnaissance</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A05_SecurityMisconfiguration].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>Secure Defaults:</strong> Use secure default configurations and change all default credentials.</li>
+                                        <li><strong>Disable Debug Mode:</strong> Never enable debug mode in production environments.</li>
+                                        <li><strong>Minimize Attack Surface:</strong> Disable unnecessary features, services, and ports.</li>
+                                        <li><strong>Security Headers:</strong> Implement security headers (CSP, HSTS, X-Frame-Options, etc.).</li>
+                                        <li><strong>Error Handling:</strong> Use generic error messages that don't reveal system details.</li>
+                                        <li><strong>Regular Updates:</strong> Keep all software, frameworks, and dependencies up to date.</li>
+                                        <li><strong>Configuration Management:</strong> Use automated configuration management and validation.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Configuration Checklist</h4>
+                            <div class="card mb-4 border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-list-check me-2"></i>Production Security Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li>✓ Change all default passwords and usernames</li>
+                                        <li>✓ Disable debug mode and verbose error messages</li>
+                                        <li>✓ Remove default accounts and test data</li>
+                                        <li>✓ Configure security HTTP headers</li>
+                                        <li>✓ Disable unnecessary HTTP methods (PUT, DELETE, etc.)</li>
+                                        <li>✓ Remove unnecessary features and services</li>
+                                        <li>✓ Configure proper CORS policies</li>
+                                        <li>✓ Enable HTTPS and redirect HTTP to HTTPS</li>
+                                        <li>✓ Configure proper session management</li>
+                                        <li>✓ Set up proper logging and monitoring</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Configuration</p>
+                                    <p><strong>OWASP Rank:</strong> #5 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Very Common</p>
+                                    <p><strong>Detectability:</strong> Easy</p>
+                                    <p><strong>Exploitability:</strong> Easy</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Check for default credentials</li>
+                                        <li>Verify debug mode disabled</li>
+                                        <li>Review security headers</li>
+                                        <li>Check error messages</li>
+                                        <li>Verify HTTPS enforcement</li>
+                                        <li>Review exposed endpoints</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A05_2021-Security_Misconfiguration/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>HTTP Headers Cheat Sheet
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "Default credentials" => "Using publicly known default usernames and passwords that attackers can easily guess.",
+            "Exposed debug information" => "Leaving debug mode enabled in production, exposing stack traces and internal system details.",
+            "Unnecessary features enabled" => "Enabling features, services, or ports that are not needed, increasing the attack surface.",
+            "Insecure HTTP headers" => "Missing or improperly configured security headers like CSP, HSTS, or X-Frame-Options.",
+            _ => "A configuration error that exposes the system to unnecessary risks."
+        };
+    }
+}

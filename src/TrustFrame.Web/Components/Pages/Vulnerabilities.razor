@@ -3,6 +3,7 @@
 @using TrustFrame.Core.Interfaces
 @inject ISecurityModeService SecurityModeService
 @inject NavigationManager Navigation
+@rendermode InteractiveServer
 
 <PageTitle>Vulnerability Labs - TrustFrame</PageTitle>
 
@@ -74,7 +75,7 @@
                             <small class="text-primary">
                                 <strong>View Lab →</strong>
                             </small>
-                            <span class="badge bg-secondary">Coming Soon</span>
+                            <span class="badge bg-success">Available</span>
                         </div>
                     </div>
                 </div>
@@ -118,8 +119,41 @@
 
     private void NavigateToVulnerability(VulnerabilityType vulnerability)
     {
-        // Navigate to vulnerability detail page (to be implemented)
-        // For now, just show alert
-        // Navigation.NavigateTo($"/vulnerabilities/{vulnerability}");
+        switch (vulnerability)
+        {
+            case VulnerabilityType.A01_BrokenAccessControl:
+                Navigation.NavigateTo("/labs/a01");
+                break;
+            case VulnerabilityType.A02_CryptographicFailures:
+                Navigation.NavigateTo("/labs/a02");
+                break;
+            case VulnerabilityType.A03_Injection:
+                Navigation.NavigateTo("/labs/a03");
+                break;
+            case VulnerabilityType.A04_InsecureDesign:
+                Navigation.NavigateTo("/labs/a04");
+                break;
+            case VulnerabilityType.A05_SecurityMisconfiguration:
+                Navigation.NavigateTo("/labs/a05");
+                break;
+            case VulnerabilityType.A06_VulnerableComponents:
+                Navigation.NavigateTo("/labs/a06");
+                break;
+            case VulnerabilityType.A07_AuthenticationFailures:
+                Navigation.NavigateTo("/labs/a07");
+                break;
+            case VulnerabilityType.A08_SoftwareDataIntegrity:
+                Navigation.NavigateTo("/labs/a08");
+                break;
+            case VulnerabilityType.A09_SecurityLoggingFailures:
+                Navigation.NavigateTo("/labs/a09");
+                break;
+            case VulnerabilityType.A10_SSRF:
+                Navigation.NavigateTo("/labs/a10");
+                break;
+            default:
+                // Show a toast or something? For now just do nothing as per "Coming Soon" badge.
+                break;
+        }
     }
 }

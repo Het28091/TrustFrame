@@ -1,0 +1,220 @@
+@page "/labs/a06"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>A06: Vulnerable Components - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-puzzle-piece me-2"></i>A06: Vulnerable and Outdated Components
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">OWASP Top 10 (2025) - Dependency Risks</p>
+                        </div>
+                        <span class="badge bg-dark text-warning px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A06_VulnerableComponents].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A06_VulnerableComponents].Description
+                            </p>
+                            
+                            <p>
+                                Using components with known vulnerabilities can compromise application security. This includes libraries, frameworks, 
+                                and other software modules that are part of the application. Even if the application itself is secure, 
+                                vulnerable components can be exploited to gain unauthorized access, steal data, or take control of the system.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                Vulnerable components typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>Outdated Libraries:</strong> Using libraries with known CVEs (Common Vulnerabilities and Exposures) that have been patched in newer versions.</li>
+                                <li><strong>Unpatched Dependencies:</strong> Failing to apply security patches and updates to dependencies.</li>
+                                <li><strong>Unsupported Components:</strong> Using components that are no longer maintained or supported by their developers.</li>
+                                <li><strong>Missing Security Updates:</strong> Not monitoring for security advisories and updates for used components.</li>
+                                <li><strong>Transitive Dependencies:</strong> Vulnerabilities in dependencies of dependencies that are not directly managed.</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A06_VulnerableComponents].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-danger">
+                                <h5><i class="fas fa-skull-crossbones me-2"></i>Severity: High</h5>
+                                <p class="mb-0">
+                                    Vulnerable components can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Remote code execution through library vulnerabilities</li>
+                                    <li>Data breaches via compromised dependencies</li>
+                                    <li>System compromise and unauthorized access</li>
+                                    <li>Compliance violations and regulatory issues</li>
+                                    <li>Reputation damage and loss of trust</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A06_VulnerableComponents].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>Dependency Scanning:</strong> Use automated tools (OWASP Dependency-Check, Snyk, WhiteSource) to scan for vulnerabilities.</li>
+                                        <li><strong>Keep Dependencies Updated:</strong> Regularly update all dependencies to their latest secure versions.</li>
+                                        <li><strong>Monitor Security Advisories:</strong> Subscribe to security advisories for all used components.</li>
+                                        <li><strong>Use Dependency Management Tools:</strong> Tools like Dependabot, Renovate can automate dependency updates.</li>
+                                        <li><strong>Minimize Dependencies:</strong> Only include necessary dependencies to reduce attack surface.</li>
+                                        <li><strong>Verify Dependencies:</strong> Verify the integrity of dependencies using checksums or signatures.</li>
+                                        <li><strong>Remove Unused Dependencies:</strong> Regularly audit and remove unused dependencies.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Example: XXE Vulnerability in XML Parser</h4>
+                            <div class="card mb-3 border-danger">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="fas fa-times-circle me-2"></i>Vulnerable Component
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: Old XML parser with XXE enabled
+XmlReaderSettings settings = new XmlReaderSettings();
+settings.DtdProcessing = DtdProcessing.Parse;  // DANGEROUS!
+settings.XmlResolver = new XmlUrlResolver();     // Allows external entities
+
+// Attacker can inject:
+// &lt;!DOCTYPE root [&lt;!ENTITY xxe SYSTEM "file:///etc/passwd"&gt;]&gt;
+// &lt;root&gt;&amp;xxe;&lt;/root&gt;
+// This reads local files!</code></pre>
+                                    <p class="text-danger mt-2 mb-0">
+                                        <strong>Problem:</strong> Old XML parser libraries allow external entity processing, enabling XXE attacks to read local files.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4 border-success">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-check-circle me-2"></i>Secure Configuration
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// SECURE: Disable external entity processing
+XmlReaderSettings settings = new XmlReaderSettings();
+settings.DtdProcessing = DtdProcessing.Prohibit;  // Block DTDs
+settings.XmlResolver = null;                      // No external resolution
+
+// Or use updated library that disables XXE by default</code></pre>
+                                    <p class="text-success mt-2 mb-0">
+                                        <strong>Solution:</strong> Update to latest library versions and disable external entity processing, or use libraries that disable it by default.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Dependencies</p>
+                                    <p><strong>OWASP Rank:</strong> #6 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Common</p>
+                                    <p><strong>Detectability:</strong> Easy</p>
+                                    <p><strong>Exploitability:</strong> Easy</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Scan dependencies for CVEs</li>
+                                        <li>Check for outdated libraries</li>
+                                        <li>Review transitive dependencies</li>
+                                        <li>Verify security patches applied</li>
+                                        <li>Check component versions</li>
+                                        <li>Review security advisories</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/www-project-dependency-check/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Dependency-Check
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "Outdated libraries with CVEs" => "Using library versions with known security vulnerabilities that have been patched in newer releases.",
+            "Unpatched dependencies" => "Failing to apply security patches and updates to application dependencies.",
+            "Using unsupported components" => "Using components that are no longer maintained or supported, leaving vulnerabilities unpatched.",
+            "Missing security updates" => "Not monitoring or applying security updates and patches for used components.",
+            _ => "A dependency vulnerability that can compromise the entire application."
+        };
+    }
+}

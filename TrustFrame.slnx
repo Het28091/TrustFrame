@@ -7,9 +7,4 @@
     <Project Path="src/TrustFrame.Shared/TrustFrame.Shared.csproj" />
     <Project Path="src/TrustFrame.Web/TrustFrame.Web.csproj" />
   </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/TrustFrame.IntegrationTests/TrustFrame.IntegrationTests.csproj" />
-    <Project Path="tests/TrustFrame.SecurityTests/TrustFrame.SecurityTests.csproj" />
-    <Project Path="tests/TrustFrame.UnitTests/TrustFrame.UnitTests.csproj" />
-  </Folder>
 </Solution>

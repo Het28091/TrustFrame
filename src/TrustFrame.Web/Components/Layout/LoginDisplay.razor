@@ -1,0 +1,42 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject NavigationManager Navigation
+
+<AuthorizeView>
+    <Authorized>
+        <div class="d-flex align-items-center gap-3">
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-light dropdown-toggle d-flex align-items-center gap-2" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle"></i>
+                    <span>@context.User.Identity?.Name</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="userMenu">
+                    <li>
+                        <a class="dropdown-item" href="/Identity/Account/Manage">
+                            <i class="fas fa-user-cog me-2"></i>Account Settings
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form class="form-inline" action="/Identity/Account/Logout" method="post">
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-sm btn-outline-light" href="/Identity/Account/Register">
+                <i class="fas fa-user-plus me-1"></i>Register
+            </a>
+            <a class="btn btn-sm btn-light" href="/Identity/Account/Login">
+                <i class="fas fa-sign-in-alt me-1"></i>Login
+            </a>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>

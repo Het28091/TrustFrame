@@ -1,0 +1,230 @@
+@page "/labs/a04"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>A04: Insecure Design - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-archway me-2"></i>A04: Insecure Design
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">OWASP Top 10 (2025) - Design-Level Security Flaws</p>
+                        </div>
+                        <span class="badge bg-dark text-warning px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A04_InsecureDesign].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A04_InsecureDesign].Description
+                            </p>
+                            
+                            <p>
+                                Insecure Design is a broad category representing different weaknesses, expressed as "missing or ineffective control design." 
+                                This category focuses on risks related to design and architectural flaws, rather than implementation bugs. 
+                                Insecure design cannot be fixed by a perfect implementation, as by definition, needed security controls were never created to defend against specific attacks.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                Insecure design flaws typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>Missing Security Controls:</strong> Security controls are not designed into the application from the beginning.</li>
+                                <li><strong>Flawed Business Logic:</strong> Business processes allow for security bypasses or abuse.</li>
+                                <li><strong>Insufficient Threat Modeling:</strong> Threats are not properly identified and addressed during design.</li>
+                                <li><strong>Lack of Security Architecture:</strong> No security architecture or design patterns are followed.</li>
+                                <li><strong>Trusting Client-Side Controls:</strong> Relying on client-side validation without server-side verification.</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A04_InsecureDesign].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-danger">
+                                <h5><i class="fas fa-skull-crossbones me-2"></i>Severity: High</h5>
+                                <p class="mb-0">
+                                    Insecure design can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Complete system compromise through design flaws</li>
+                                    <li>Business logic bypasses and fraud</li>
+                                    <li>Unauthorized access to critical functions</li>
+                                    <li>Data manipulation and integrity violations</li>
+                                    <li>Systematic security weaknesses</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A04_InsecureDesign].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>Security by Design:</strong> Integrate security into every phase of the software development lifecycle.</li>
+                                        <li><strong>Threat Modeling:</strong> Identify threats, vulnerabilities, and countermeasures during design phase.</li>
+                                        <li><strong>Secure Design Patterns:</strong> Use established security patterns and architectural principles.</li>
+                                        <li><strong>Never Trust the Client:</strong> Always validate and authorize on the server-side, never rely on client-side controls.</li>
+                                        <li><strong>Defense in Depth:</strong> Implement multiple layers of security controls.</li>
+                                        <li><strong>Security Architecture Reviews:</strong> Regular reviews of security architecture and design decisions.</li>
+                                        <li><strong>Security Requirements:</strong> Define security requirements early in the design process.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Code Example: Vulnerable vs Secure</h4>
+                            <div class="card mb-3 border-danger">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="fas fa-times-circle me-2"></i>Vulnerable Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: Trusting client-side price
+[HttpPost]
+public IActionResult Purchase(Product product)
+{
+    // DANGEROUS: Using price from client request
+    decimal total = product.Price * product.Quantity;
+    ProcessPayment(total);
+    return Ok();
+}
+
+// Attacker can modify price in browser:
+// product.Price = 0.01 (instead of 1000.00)</code></pre>
+                                    <p class="text-danger mt-2 mb-0">
+                                        <strong>Problem:</strong> The application trusts the price sent by the client, allowing price manipulation attacks.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4 border-success">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-check-circle me-2"></i>Secure Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// SECURE: Server-side price lookup
+[HttpPost]
+public IActionResult Purchase(int productId, int quantity)
+{
+    // Get price from database (source of truth)
+    var product = _db.Products.Find(productId);
+    if (product == null) return NotFound();
+    
+    // Use server-side price, ignore client input
+    decimal total = product.BasePrice * quantity;
+    ProcessPayment(total);
+    return Ok();
+}</code></pre>
+                                    <p class="text-success mt-2 mb-0">
+                                        <strong>Solution:</strong> Always use server-side data as the source of truth, never trust client-provided sensitive values.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Design</p>
+                                    <p><strong>OWASP Rank:</strong> #4 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Common</p>
+                                    <p><strong>Detectability:</strong> Moderate</p>
+                                    <p><strong>Exploitability:</strong> Moderate</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Review threat models</li>
+                                        <li>Test business logic</li>
+                                        <li>Verify server-side validation</li>
+                                        <li>Check security architecture</li>
+                                        <li>Review design patterns</li>
+                                        <li>Test workflow bypasses</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A04_2021-Insecure_Design/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/www-community/Threat_Modeling" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>Threat Modeling Guide
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "Missing security controls" => "Security controls are not designed into the application architecture from the beginning.",
+            "Flawed business logic" => "Business processes can be bypassed or abused to gain unauthorized access or privileges.",
+            "Insufficient threat modeling" => "Threats are not properly identified and addressed during the design phase.",
+            "Lack of security architecture" => "No security architecture or design patterns are followed, leading to systemic weaknesses.",
+            _ => "A design-level security flaw that cannot be fixed by implementation alone."
+        };
+    }
+}

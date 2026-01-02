@@ -102,4 +102,21 @@ public class SecurityEventLogger : ISecurityEventLogger
             .Take(count)
             .ToListAsync();
     }
+
+    public async Task<Dictionary<string, int>> GetEventStatisticsAsync()
+    {
+        return await _context.SecurityEvents
+            .GroupBy(e => e.EventType.ToString())
+            .Select(g => new { Key = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count);
+    }
+
+    public async Task<IEnumerable<SecurityEvent>> GetEventsBySeverityAsync(string severity, int count = 100)
+    {
+        return await _context.SecurityEvents
+            .Where(e => e.Severity == severity)
+            .OrderByDescending(e => e.CreatedAt)
+            .Take(count)
+            .ToListAsync();
+    }
 }

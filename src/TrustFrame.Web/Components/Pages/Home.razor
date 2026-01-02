@@ -6,110 +6,29 @@
 
 <PageTitle>TrustFrame - Secure Application Framework</PageTitle>
 
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="jumbotron">
-                <h1>🛡️ TrustFrame</h1>
-                <p class="lead">Secure Application Framework - Demonstrating and Mitigating OWASP Top 10 (2025) Risks</p>
-                <hr class="my-4" style="border-color: rgba(255,255,255,0.3);">
-                <p>A production-ready, educational framework for learning and implementing secure coding practices in .NET.</p>
-                <div class="mt-4">
-                    <a href="/vulnerabilities" class="btn btn-light btn-lg me-2">
-                        🔒 Explore Vulnerability Labs
-                    </a>
-                    <a href="/dashboard" class="btn btn-outline-light btn-lg">
-                        📊 View Security Dashboard
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header bg-info text-white">
-                    <h5 class="mb-0">📚 OWASP Top 10 Coverage</h5>
-                </div>
-                <div class="card-body">
-                    <p>This framework demonstrates all 10 OWASP Top 10 (2025) vulnerabilities with detailed explanations:</p>
-                    <ul class="list-group list-group-flush">
-                        @foreach (var vuln in Enum.GetValues<VulnerabilityType>().OrderBy(v => v))
-                        {
-                            var details = VulnerabilityInfo.Details.ContainsKey(vuln) ? VulnerabilityInfo.Details[vuln] : null;
-                            var vulnCode = vuln.ToString().Substring(0, 3);
-                            <li class="list-group-item">
-                                <strong>@vulnCode:</strong> @(details?.Name ?? vuln.ToString().Replace("_", " "))
-                                <br>
-                                <small class="text-muted">@(details?.Description?.Length > 100 
-                                    ? details.Description.Substring(0, 100) + "..." 
-                                    : details?.Description ?? "")</small>
-                            </li>
-                        }
-                    </ul>
-                    <div class="mt-3">
-                        <a href="/vulnerabilities" class="btn btn-info btn-sm">
-                            View All Details →
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0">✨ Key Features</h5>
-                </div>
-                <div class="card-body">
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item">
-                            <strong>Toggle Security Modes:</strong> Switch between vulnerable and secure implementations
-                        </li>
-                        <li class="list-group-item">
-                            <strong>Interactive Labs:</strong> Hands-on vulnerability demonstrations
-                        </li>
-                        <li class="list-group-item">
-                            <strong>Security Dashboard:</strong> Real-time monitoring and logging
-                        </li>
-                        <li class="list-group-item">
-                            <strong>Production Ready:</strong> Reusable security components
-                        </li>
-                        <li class="list-group-item">
-                            <strong>Educational:</strong> Learn secure coding best practices
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header bg-warning text-dark">
-                    <h5 class="mb-0">⚙️ System Status</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <h6>Security Mode</h6>
-                            <p class="text-success">
-                                <strong>@GetSecurityModeStatus()</strong>
-                            </p>
-                        </div>
-                        <div class="col-md-4">
-                            <h6>Database</h6>
-                            <p class="text-success">
-                                <strong>✅ Connected</strong>
-                            </p>
-                        </div>
-                        <div class="col-md-4">
-                            <h6>Framework</h6>
-                            <p class="text-info">
-                                <strong>.NET 10.0</strong>
-                            </p>
+<div class="container-fluid px-0">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center min-vh-50">
+                <div class="col-lg-8 mx-auto text-center text-white py-5">
+                    <div class="hero-content">
+                        <h1 class="display-3 fw-bold mb-4">
+                            <i class="fas fa-shield-alt me-3"></i>TrustFrame
+                        </h1>
+                        <p class="lead fs-4 mb-4">
+                            Secure Application Framework - Demonstrating and Mitigating OWASP Top 10 (2025) Risks
+                        </p>
+                        <p class="fs-5 mb-5 opacity-90">
+                            A production-ready, educational framework for learning and implementing secure coding practices in .NET
+                        </p>
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <a href="/vulnerabilities" class="btn btn-light btn-lg px-4 py-3 shadow-lg">
+                                <i class="fas fa-lock me-2"></i>Explore Vulnerability Labs
+                            </a>
+                            <a href="/dashboard" class="btn btn-outline-light btn-lg px-4 py-3 shadow-lg">
+                                <i class="fas fa-chart-line me-2"></i>Security Dashboard
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -117,17 +36,288 @@
         </div>
     </div>
 
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="alert alert-info" role="alert">
-                <h5 class="alert-heading">🚀 Getting Started</h5>
-                <p>Navigate to the <strong>Vulnerability Labs</strong> section to explore OWASP Top 10 demonstrations.</p>
-                <hr>
-                <p class="mb-0">Use the <strong>Security Dashboard</strong> to monitor security events and configure settings.</p>
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <!-- Features Section -->
+        <div class="row mb-5">
+            <div class="col-12 text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">Key Features</h2>
+                <p class="lead text-muted">Comprehensive security education and practical implementation</p>
+            </div>
+            
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon bg-primary text-white">
+                        <i class="fas fa-book-reader fa-2x"></i>
+                    </div>
+                    <h4 class="mt-3 mb-3">Educational Labs</h4>
+                    <p class="text-muted">
+                        Detailed explanations of all 10 OWASP Top 10 (2025) vulnerabilities with code examples, 
+                        attack scenarios, and mitigation strategies.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon bg-success text-white">
+                        <i class="fas fa-toggle-on fa-2x"></i>
+                    </div>
+                    <h4 class="mt-3 mb-3">Security Mode Toggle</h4>
+                    <p class="text-muted">
+                        Switch between vulnerable and secure implementations to understand the difference 
+                        and learn proper security practices.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon bg-info text-white">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                    <h4 class="mt-3 mb-3">Security Monitoring</h4>
+                    <p class="text-muted">
+                        Learn about security logging, monitoring, and incident response best practices 
+                        for production applications.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon bg-warning text-dark">
+                        <i class="fas fa-code fa-2x"></i>
+                    </div>
+                    <h4 class="mt-3 mb-3">Production Ready</h4>
+                    <p class="text-muted">
+                        Reusable security components and patterns that can be directly integrated 
+                        into your .NET applications.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon bg-danger text-white">
+                        <i class="fas fa-shield-alt fa-2x"></i>
+                    </div>
+                    <h4 class="mt-3 mb-3">Best Practices</h4>
+                    <p class="text-muted">
+                        Learn secure coding best practices with real-world examples and 
+                        industry-standard security patterns.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon bg-secondary text-white">
+                        <i class="fas fa-graduation-cap fa-2x"></i>
+                    </div>
+                    <h4 class="mt-3 mb-3">Comprehensive Learning</h4>
+                    <p class="text-muted">
+                        Perfect for developers, security professionals, students, and educators 
+                        looking to master web application security.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- OWASP Coverage Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-gradient-primary text-white py-4">
+                        <h3 class="mb-0">
+                            <i class="fas fa-list-check me-2"></i>Complete OWASP Top 10 (2025) Coverage
+                        </h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="lead mb-4">
+                            This framework provides comprehensive educational content for all 10 OWASP Top 10 (2025) vulnerabilities:
+                        </p>
+                        <div class="row">
+                            @foreach (var vuln in Enum.GetValues<VulnerabilityType>().OrderBy(v => v))
+                            {
+                                var details = VulnerabilityInfo.Details.ContainsKey(vuln) ? VulnerabilityInfo.Details[vuln] : null;
+                                var vulnCode = vuln.ToString().Substring(0, 3);
+                                var impact = details?.Impact ?? "Medium";
+                                var impactColor = impact.ToLower() switch
+                                {
+                                    "critical" or "high" => "danger",
+                                    "medium" => "warning",
+                                    "low" => "info",
+                                    _ => "secondary"
+                                };
+                                
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="vulnerability-item p-3 border rounded h-100">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="mb-0">
+                                                <strong class="text-primary">@vulnCode</strong>
+                                            </h5>
+                                            <span class="badge bg-@impactColor">@impact</span>
+                                        </div>
+                                        <h6 class="mb-2">@(details?.Name ?? vuln.ToString().Replace("_", " "))</h6>
+                                        <p class="small text-muted mb-0">
+                                            @(details?.Description?.Length > 120 
+                                                ? details.Description.Substring(0, 120) + "..." 
+                                                : details?.Description ?? "")
+                                        </p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="text-center mt-4">
+                            <a href="/vulnerabilities" class="btn btn-primary btn-lg">
+                                <i class="fas fa-arrow-right me-2"></i>Explore All Labs
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status Section -->
+        <div class="row mb-5">
+            <div class="col-md-4 mb-4">
+                <div class="status-card text-center p-4 h-100">
+                    <div class="status-icon mb-3">
+                        <i class="fas fa-shield-check fa-3x text-success"></i>
+                    </div>
+                    <h4>Security Mode</h4>
+                    <p class="fs-5 text-success fw-bold mb-0">@GetSecurityModeStatus()</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="status-card text-center p-4 h-100">
+                    <div class="status-icon mb-3">
+                        <i class="fas fa-database fa-3x text-info"></i>
+                    </div>
+                    <h4>Database</h4>
+                    <p class="fs-5 text-success fw-bold mb-0">✅ Connected</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="status-card text-center p-4 h-100">
+                    <div class="status-icon mb-3">
+                        <i class="fas fa-code fa-3x text-primary"></i>
+                    </div>
+                    <h4>Framework</h4>
+                    <p class="fs-5 text-info fw-bold mb-0">.NET 10.0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Getting Started Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-info border-0 shadow-sm" role="alert">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-rocket fa-2x me-3 mt-1"></i>
+                        <div>
+                            <h4 class="alert-heading mb-3">🚀 Getting Started</h4>
+                            <p class="mb-2">
+                                Navigate to the <strong>Vulnerability Labs</strong> section to explore detailed explanations 
+                                of OWASP Top 10 vulnerabilities with code examples, attack scenarios, and mitigation strategies.
+                            </p>
+                            <hr class="my-3">
+                            <p class="mb-0">
+                                Visit the <strong>Security Dashboard</strong> to learn about security monitoring, logging, 
+                                and incident response best practices for production applications.
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .min-vh-50 {
+        min-height: 50vh;
+    }
+
+    .feature-card {
+        padding: 2rem;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: white;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+
+    .vulnerability-item {
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+
+    .vulnerability-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+    }
+
+    .status-card {
+        background: white;
+        border-radius: 10px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s ease;
+    }
+
+    .status-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .status-icon {
+        opacity: 0.8;
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+</style>
 
 @code {
     private string GetSecurityModeStatus()

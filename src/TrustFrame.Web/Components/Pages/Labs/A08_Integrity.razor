@@ -1,0 +1,238 @@
+@page "/labs/a08"
+@using TrustFrame.Core.Enums
+@using TrustFrame.Core.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>A08: Software and Data Integrity Failures - TrustFrame</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header bg-danger text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-shield-check me-2"></i>A08: Software and Data Integrity Failures
+                            </h2>
+                            <p class="mb-0 mt-2 opacity-75">OWASP Top 10 (2025) - Integrity Violations</p>
+                        </div>
+                        <span class="badge bg-light text-danger px-3 py-2" style="font-size: 1rem;">
+                            Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A08_SoftwareDataIntegrity].Impact)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3 class="mb-4">Overview</h3>
+                            <p class="lead">
+                                @VulnerabilityInfo.Details[VulnerabilityType.A08_SoftwareDataIntegrity].Description
+                            </p>
+                            
+                            <p>
+                                Software and data integrity failures relate to code and infrastructure that does not protect against integrity violations. 
+                                This includes insecure CI/CD pipelines, unsigned software updates, compromised dependencies, and insecure deserialization. 
+                                An application is vulnerable if it relies on plugins, libraries, or modules from untrusted sources, repositories, and CDNs, 
+                or if it does not verify the integrity of software updates, critical data, or CI/CD pipeline configurations.
+                            </p>
+
+                            <h4 class="mt-5 mb-3">How It Works</h4>
+                            <p>
+                                Integrity failures typically occur when:
+                            </p>
+                            <ul>
+                                <li><strong>Unsigned Software Updates:</strong> Software updates are not cryptographically signed, allowing tampering.</li>
+                                <li><strong>Insecure CI/CD Pipelines:</strong> Build and deployment pipelines lack proper security controls and verification.</li>
+                                <li><strong>Compromised Dependencies:</strong> Dependencies are fetched from untrusted sources without integrity verification.</li>
+                                <li><strong>Insecure Deserialization:</strong> Deserializing untrusted data without proper validation or integrity checks.</li>
+                                <li><strong>Untrusted Data Sources:</strong> Accepting data from untrusted sources without verification.</li>
+                            </ul>
+
+                            <h4 class="mt-5 mb-3">Common Attack Scenarios</h4>
+                            <div class="list-group mb-4">
+                                @foreach (var example in VulnerabilityInfo.Details[VulnerabilityType.A08_SoftwareDataIntegrity].Examples)
+                                {
+                                    <div class="list-group-item">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <strong>@example</strong>
+                                        <p class="mb-0 mt-2 text-muted small">
+                                            @GetExampleDescription(example)
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Real-World Impact</h4>
+                            <div class="alert alert-danger">
+                                <h5><i class="fas fa-skull-crossbones me-2"></i>Severity: High</h5>
+                                <p class="mb-0">
+                                    Integrity failures can lead to:
+                                </p>
+                                <ul class="mb-0 mt-2">
+                                    <li>Supply chain attacks and compromised software</li>
+                                    <li>Remote code execution through malicious updates</li>
+                                    <li>Data tampering and manipulation</li>
+                                    <li>Complete system compromise</li>
+                                    <li>Trust chain violations</li>
+                                </ul>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">How to Prevent</h4>
+                            <div class="row">
+                                @foreach (var mitigation in VulnerabilityInfo.Details[VulnerabilityType.A08_SoftwareDataIntegrity].Mitigations)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border-success h-100">
+                                            <div class="card-body">
+                                                <h6 class="text-success">
+                                                    <i class="fas fa-check-circle me-2"></i>@mitigation
+                                                </h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Best Practices</h4>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul class="mb-0">
+                                        <li><strong>Code Signing:</strong> Sign all software updates and releases using cryptographic signatures.</li>
+                                        <li><strong>Secure CI/CD:</strong> Implement security controls in CI/CD pipelines, use signed commits, and verify build integrity.</li>
+                                        <li><strong>Dependency Verification:</strong> Verify the integrity of dependencies using checksums, signatures, or package managers.</li>
+                                        <li><strong>Secure Deserialization:</strong> Validate and sanitize all deserialized data, use allowlists for expected types.</li>
+                                        <li><strong>Trusted Sources:</strong> Only use dependencies and updates from trusted, verified sources.</li>
+                                        <li><strong>Integrity Checks:</strong> Implement integrity checks (HMAC, digital signatures) for critical data.</li>
+                                        <li><strong>Audit Trails:</strong> Maintain audit trails for all software changes and deployments.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h4 class="mt-5 mb-3">Code Example: Vulnerable vs Secure</h4>
+                            <div class="card mb-3 border-danger">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="fas fa-times-circle me-2"></i>Vulnerable Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: Unsigned cookie deserialization
+public UserSession DeserializeCookie(string cookieValue)
+{
+    // DANGEROUS: Deserializing untrusted data without verification
+    byte[] data = Convert.FromBase64String(cookieValue);
+    return JsonSerializer.Deserialize&lt;UserSession&gt;(data);
+    
+    // Attacker can modify cookie:
+    // {"Username":"user","IsAdmin":true} - becomes admin!
+}</code></pre>
+                                    <p class="text-danger mt-2 mb-0">
+                                        <strong>Problem:</strong> Deserializing untrusted data without integrity verification allows tampering and privilege escalation.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4 border-success">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-check-circle me-2"></i>Secure Implementation
+                                </div>
+                                <div class="card-body">
+                                    <pre class="bg-dark text-light p-3 rounded"><code>// SECURE: Signed cookie with integrity verification
+public UserSession DeserializeCookie(string cookieValue)
+{
+    var parts = cookieValue.Split('.');
+    if (parts.Length != 2) throw new SecurityException();
+    
+    string payload = parts[0];
+    string signature = parts[1];
+    
+    // Verify signature
+    string expectedSig = HMAC_SHA256(payload, secretKey);
+    if (signature != expectedSig)
+        throw new SecurityException("Tampering detected!");
+    
+    // Only deserialize after verification
+    byte[] data = Convert.FromBase64String(payload);
+    var session = JsonSerializer.Deserialize&lt;UserSession&gt;(data);
+    
+    // Re-verify admin status from database
+    session.IsAdmin = _db.Users.IsAdmin(session.Username);
+    return session;
+}</code></pre>
+                                    <p class="text-success mt-2 mb-0">
+                                        <strong>Solution:</strong> Use cryptographic signatures (HMAC) to verify data integrity before deserialization, and re-verify sensitive fields from trusted sources.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card border-primary mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Quick Reference</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Category:</strong> Integrity</p>
+                                    <p><strong>OWASP Rank:</strong> #8 (2025)</p>
+                                    <p><strong>Prevalence:</strong> Common</p>
+                                    <p><strong>Detectability:</strong> Moderate</p>
+                                    <p><strong>Exploitability:</strong> Moderate</p>
+                                </div>
+                            </div>
+
+                            <div class="card border-warning mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Testing Checklist</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="small mb-0">
+                                        <li>Test code signing</li>
+                                        <li>Review CI/CD security</li>
+                                        <li>Verify dependency integrity</li>
+                                        <li>Test deserialization</li>
+                                        <li>Check update mechanisms</li>
+                                        <li>Review trust chains</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>Learn More</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <a href="https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures/" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
+                                            </a>
+                                        </li>
+                                        <li class="mb-2">
+                                            <a href="https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html" target="_blank" class="text-decoration-none">
+                                                <i class="fas fa-external-link-alt me-2"></i>Deserialization Cheat Sheet
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string GetExampleDescription(string example)
+    {
+        return example switch
+        {
+            "Unsigned software updates" => "Software updates are not cryptographically signed, allowing attackers to inject malicious code.",
+            "Insecure CI/CD pipelines" => "Build and deployment pipelines lack security controls, allowing unauthorized code deployment.",
+            "Compromised dependencies" => "Dependencies from untrusted sources or compromised repositories introduce vulnerabilities.",
+            "Insecure deserialization" => "Deserializing untrusted data without validation allows remote code execution or data tampering.",
+            _ => "An integrity failure that allows unauthorized modification of software or data."
+        };
+    }
+}
