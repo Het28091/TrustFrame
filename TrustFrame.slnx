@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/TrustFrame.Api/TrustFrame.Api.csproj" />
     <Project Path="src/TrustFrame.Core/TrustFrame.Core.csproj" />
+    <Project Path="src/TrustFrame.Course/TrustFrame.Course.csproj" />
     <Project Path="src/TrustFrame.Infrastructure/TrustFrame.Infrastructure.csproj" />
     <Project Path="src/TrustFrame.Security/TrustFrame.Security.csproj" />
     <Project Path="src/TrustFrame.Shared/TrustFrame.Shared.csproj" />

@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +27,9 @@ using TrustFrame.Web.Components;
 using TrustFrame.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+if (!builder.Environment.IsDevelopment() || !builder.Configuration.GetValue<bool>("EnableLocalLabs"))
+    throw new InvalidOperationException("Local lab host disabled. Use TrustFrame.Course or see HOW_TO_RUN.md.");
+builder.WebHost.ConfigureKestrel(server => server.ListenLocalhost(7286, endpoint => endpoint.UseHttps()));
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -65,8 +67,7 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 .AddDefaultTokenProviders()
 .AddDefaultUI();
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
+builder.Services.ConfigureApplicationCookie(options =>
     {
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Strict;
@@ -121,6 +122,7 @@ builder.Services.AddScoped<IntegrityDemoService>();
 builder.Services.AddScoped<LoggingDemoService>();
 builder.Services.AddScoped<SsrfDemoService>();
 
+builder.Services.AddSingleton<Tutor>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -141,7 +143,7 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 // Initialize database
-DbInitializer.Initialize(app.Services);
+await DbInitializer.Initialize(app.Services);
 
 app.MapStaticAssets().AllowAnonymous();
 app.MapRazorPages();
@@ -149,4 +151,5 @@ app.MapRazorPages();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+app.MapTutor();
 app.Run();

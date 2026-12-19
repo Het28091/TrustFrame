@@ -5,7 +5,7 @@
 @attribute [Authorize]
 @inject ISecurityModeService SecurityModeService
 
-<PageTitle>A01: Broken Access Control - TrustFrame</PageTitle>
+<PageTitle>Lab 01 · Broken Access Control - TrustFrame</PageTitle>
 
 <div class="container mt-4">
     <div class="row">
@@ -15,9 +15,9 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h2 class="mb-0">
-                                <i class="fas fa-shield-alt me-2"></i>A01: Broken Access Control
+                                <i class="fas fa-shield-alt me-2"></i>Lab 01 · Broken Access Control
                             </h2>
-                            <p class="mb-0 mt-2 opacity-75">OWASP Top 10 (2025) - Critical Security Risk</p>
+                            <p class="mb-0 mt-2 opacity-75">Supplemental - Critical Security Risk</p>
                         </div>
                         <span class="badge bg-light text-danger px-3 py-2" style="font-size: 1rem;">
                             Impact: @(VulnerabilityInfo.Details[VulnerabilityType.A01_BrokenAccessControl].Impact)
@@ -160,7 +160,6 @@ public async Task&lt;Document&gt; GetDocument(Guid documentId, string userId)
                                 </div>
                                 <div class="card-body">
                                     <p><strong>Category:</strong> Access Control</p>
-                                    <p><strong>OWASP Rank:</strong> #1 (2025)</p>
                                     <p><strong>Prevalence:</strong> Very Common</p>
                                     <p><strong>Detectability:</strong> Easy</p>
                                     <p><strong>Exploitability:</strong> Easy</p>
@@ -190,7 +189,7 @@ public async Task&lt;Document&gt; GetDocument(Guid documentId, string userId)
                                 <div class="card-body">
                                     <ul class="list-unstyled mb-0">
                                         <li class="mb-2">
-                                            <a href="https://owasp.org/Top10/A01_2021-Broken_Access_Control/" target="_blank" class="text-decoration-none">
+                                            <a href="https://owasp.org/Top10/2025/" target="_blank" class="text-decoration-none">
                                                 <i class="fas fa-external-link-alt me-2"></i>OWASP Documentation
                                             </a>
                                         </li>

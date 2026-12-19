@@ -9,7 +9,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var secretKey = jwtSettings.GetValue<string>("SecretKey") ?? "DefaultSecretKeyForDevOnly_ChangeMe";
+var secretKey = jwtSettings["SecretKey"];
+if (string.IsNullOrWhiteSpace(secretKey) || Encoding.UTF8.GetByteCount(secretKey) < 32)
+    throw new InvalidOperationException("Configure JwtSettings__SecretKey with at least 32 random bytes.");
 var issuer = jwtSettings.GetValue<string>("Issuer");
 var audience = jwtSettings.GetValue<string>("Audience");
 
@@ -22,6 +24,7 @@ builder.Services.AddAuthentication(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
+        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
         ValidateIssuer = true,
         ValidateAudience = true,
         ValidateLifetime = true,
@@ -42,7 +45,11 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+app.Use(async (ctx, next) =>
+{
+    if (!ctx.Request.IsHttps) { ctx.Response.StatusCode = 400; return; }
+    await next();
+});
 
 app.UseAuthentication();
 app.UseAuthorization();

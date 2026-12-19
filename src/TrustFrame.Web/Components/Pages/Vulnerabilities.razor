@@ -9,13 +9,13 @@
 
 <div class="container mt-4">
     <div class="jumbotron">
-        <h1>🔒 OWASP Top 10 (2025) Vulnerability Labs</h1>
+        <h1>🔒 Supplemental practice labs</h1>
         <p class="lead">Interactive demonstrations of the most critical web application security risks</p>
     </div>
 
     <div class="alert alert-info">
         <strong>📚 Educational Purpose:</strong> These labs demonstrate both vulnerable and secure implementations. 
-        Use the Admin Panel to toggle between modes. Labs will be implemented in the next phase.
+        Use only fictional records in an isolated local environment.
     </div>
 
     <div class="row">
@@ -23,7 +23,7 @@
         {
             var details = VulnerabilityInfo.Details.ContainsKey(vuln) ? VulnerabilityInfo.Details[vuln] : null;
             var currentMode = SecurityModeService?.GetMode(vuln) ?? SecurityMode.Secure;
-            var vulnCode = vuln.ToString().Substring(0, 3);
+            var vulnCode = "Lab " + vuln.ToString().Substring(1, 2);
             
             <div class="col-md-6 col-lg-4 mb-4">
                 <div class="card vulnerability-card @vulnCode h-100" @onclick="() => NavigateToVulnerability(vuln)">
@@ -95,7 +95,7 @@
                         It represents a broad consensus about the most critical security risks to web applications.
                     </p>
                     <p class="mb-0">
-                        <strong>Version:</strong> 2025 (Latest)<br>
+                        <strong>Guided course:</strong> <a href="/course/index.html" data-enhance-nav="false">OWASP 2025</a><br>
                         <strong>Source:</strong> <a href="https://owasp.org/www-project-top-ten/" target="_blank">OWASP Foundation</a>
                     </p>
                 </div>

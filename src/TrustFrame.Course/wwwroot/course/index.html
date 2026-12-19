@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#102439">
+<title>TrustFrame · Secure coding</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="practice.css">
+<header><a href="index.html"><img src="favicon.svg" alt="" width="36" height="36">TrustFrame</a>
+<span>Secure coding · .NET</span><button id="menu" aria-expanded="false" aria-controls="tools">Menu ☰</button></header>
+<div class="tools" id="tools" role="navigation" aria-label="Course areas"></div>
+<div class="shell">
+<aside><small id="edition"></small>
+<h2 id="count"></h2><progress max="10" value="0" aria-label="Course progress"></progress>
+<select id="picker" aria-label="Choose activity"></select><nav aria-label="Lessons"></nav>
+<p id="storage">Saved in this browser</p><button id="reset">Reset lessons</button></aside>
+<main>
+<small id="number"></small>
+<h1 tabindex="-1"></h1><p id="intro"></p>
+<div class="pair"><article><small>Before · C#</small><pre id="before"></pre></article>
+<article><small>After · C#</small><pre id="after"></pre></article></div>
+<section><small>01 / Trace the decision</small><h2 id="case"></h2>
+<div id="toggle"><button>Before</button><button>After</button></div>
+<p id="result" role="status"></p></section>
+<section><small>02 / Knowledge check</small><h2 id="question"></h2>
+<div id="choices"></div><p role="status" id="feedback"></p>
+<a id="next" hidden></a></section>
+<p id="finish" role="status"></p>
+<footer>Illustrative C# excerpts · Simulated outcomes · <a href="https://top10.owasp.org/2025/">OWASP reference</a></footer>
+</main></div>
+<script type="module" src="course.js"></script>
+</html>

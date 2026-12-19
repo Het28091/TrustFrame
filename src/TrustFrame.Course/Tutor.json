@@ -1,0 +1,77 @@
+[
+  {
+    "Topic": "Who can see a private record? Ownership, roles, permissions and access control",
+    "Answer": "Check the authenticated identity and the requested record together. Test an owner, an assigned reviewer and an unrelated user. Repeat after assignment changes.",
+    "Link": "index.html?year=2025#A01"
+  },
+  {
+    "Topic": "How do I keep debug errors and stack traces out of production? Security configuration",
+    "Answer": "Enable detailed errors only in development. Return a generic failure with a trace reference and store redacted diagnostics in restricted logs.",
+    "Link": "index.html?year=2025#A02"
+  },
+  {
+    "Topic": "How can I trust dependencies, a package or build pipeline? Supply chain provenance",
+    "Answer": "Check the resolved dependency graph, the approved builder and the artifact digest. Hold publication if any required evidence is missing.",
+    "Link": "index.html?year=2025#A03"
+  },
+  {
+    "Topic": "How can we protect confidential data at rest and recover encrypted notes?",
+    "Answer": "Use a supported protection library, restrict access to durable keys and test authorized recovery after redeployment. Keep sensitive values out of logs.",
+    "Link": "index.html?year=2025#A04"
+  },
+  {
+    "Topic": "How do I parameterize a SQL query with names and apostrophes?",
+    "Answer": "Pass values through bound parameters or a LINQ predicate. For selectable sort columns, map each approved name to a fixed expression.",
+    "Link": "index.html?year=2025#A05"
+  },
+  {
+    "Topic": "How do I prevent duplicate payments, coupon reuse and race conditions?",
+    "Answer": "Define the one-time business rule in the database. Use a conditional update and grant credit in the same transaction. Test concurrent requests and rollback.",
+    "Link": "index.html?year=2025#A06"
+  },
+  {
+    "Topic": "What is the difference between authentication and authorization? Login, passwords and MFA",
+    "Answer": "Authentication establishes who is signed in. Authorization determines what that identity may do with a particular resource. Test both decisions independently.",
+    "Link": "index.html?year=2025#A07"
+  },
+  {
+    "Topic": "How do I validate software integrity or a signed update?",
+    "Answer": "Use a trusted verification policy maintained separately from the package. Stop installation if verification fails or the publisher is unknown.",
+    "Link": "index.html?year=2025#A08"
+  },
+  {
+    "Topic": "What should I log? Audit events, alert routing and monitoring",
+    "Answer": "Use a trace reference, decision and timestamp. Leave out tokens, salaries and record contents. Send a labeled test event and confirm an alert reaches the responder.",
+    "Link": "index.html?year=2025#A09"
+  },
+  {
+    "Topic": "How should I handle exceptions, outages, null decisions or timeouts?",
+    "Answer": "Stop protected work if approval is unknown. Return a temporary failure, record a safe event and verify no partial changes occurred before retrying.",
+    "Link": "index.html?year=2025#A10"
+  },
+  {
+    "Topic": "How do I review a pull request or code diff?",
+    "Answer": "Read the acceptance criteria first. Check each added line against the required permissions, data handling and failure behavior. Flag only lines needing a change.",
+    "Link": "practice.html#review"
+  },
+  {
+    "Topic": "Help with Boolean operators, parentheses, &&, ||, !, syntax or failed tests",
+    "Answer": "An exclamation mark reverses one condition. AND requires both operands. OR accepts either. Group related conditions in parentheses and compare a failing row against the business rule.",
+    "Link": "practice.html#fix"
+  },
+  {
+    "Topic": "How do I investigate an incident using a timeline and evidence?",
+    "Answer": "Correlate events by trace ID, distinguish observations from guesses, preserve records and contain the impact. Verify recovery with an end-to-end check.",
+    "Link": "practice.html#incident"
+  },
+  {
+    "Topic": "What is secure SDLC? Threat modeling, requirements and development stages",
+    "Answer": "Write a testable security requirement. Draw the trust boundary, implement a shared policy and test allowed and denied cases. Verify release evidence and monitor the result.",
+    "Link": "practice.html#sdlc"
+  },
+  {
+    "Topic": "How are my skill scores, retries and practice progress calculated?",
+    "Answer": "First-pass accuracy counts exercises passed on the first graded submission divided by exercises attempted. Completion counts every exercise eventually passed. Revisit missed decisions in the assessment.",
+    "Link": "practice.html#skills"
+  }
+]

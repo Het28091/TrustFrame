@@ -363,3 +363,7 @@ CONTEXT.md
 
 # Gemini CLI temporary directory
 .gemini/
+/.sdk/
+/release/
+/src/TrustFrame.Course/Model/
+node_modules/

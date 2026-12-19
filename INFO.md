@@ -1,28 +1,28 @@
-# Project File Information
+# Learning guide
 
-This document provides a detailed description of each file and directory in the TrustFrame project.
+Start with the OWASP lesson for a topic. Compare the two snippets and use **Before** and **After** to trace the example. Answer the knowledge check, then try a related exercise.
 
-## Root Directory
+| 2025 lesson | Practice connection |
+| --- | --- |
+| A01 Broken access control | Read a record and review payroll permissions |
+| A02 Security misconfiguration | Check production error behavior |
+| A03 Software supply chain failures | Review release approval and build provenance |
+| A04 Cryptographic failures | Plan protected storage and authorized recovery |
+| A05 Injection | Separate values from query structure |
+| A06 Insecure design | Examine refund rules and duplicate processing |
+| A07 Authentication failures | Distinguish identity from permission |
+| A08 Software or data integrity failures | Check publisher and release evidence |
+| A09 Security logging and alerting failures | Investigate silent notifications |
+| A10 Mishandling of exceptional conditions | Investigate the payroll queue timeout |
 
-*   **`.editorconfig`**: This file defines and maintains consistent coding styles between different editors and IDEs.
-*   **`.gitattributes`**: This is a Git configuration file that specifies attributes for paths.
-*   **`.gitignore`**: This file specifies intentionally untracked files that Git should ignore.
-*   **`appsettings.template.json`**: This is a template for the `appsettings.json` file, which contains configuration settings for the application.
-*   **`ARCHITECTURE.md`**: This document provides a comprehensive overview of the project's architecture.
-*   **`Directory.Build.props`**: This file is used to provide global properties for all projects in the solution.
-*   **`global.json`**: This file is used to specify the .NET SDK version for the project.
-*   **`GlobalSuppressions.cs`**: This file is used to suppress code analysis warnings.
-*   **`HOW_TO_RUN.md`**: This document provides step-by-step instructions on how to set up and run the project locally.
-*   **`readme.md`**: This is the main README file for the project, providing a high-level overview.
-*   **`TrustFrame.slnx`**: This is a Solution Filter File, which is used to load only a subset of projects in the solution.
+## Exercise rules
 
-## `src` Directory
+**Review.** Read the acceptance criteria, mark all affected added lines and choose a revision. Incorrect extra selections prevent a pass. A successful review reveals a reference patch.
 
-This directory contains all the source code for the application, divided into the following projects:
+**Fix the code.** Enter an expression using the listed names, parentheses, `!`, `&&` and `||`. The interpreter checks every combination of the three inputs. Alternate equivalent expressions are accepted. Syntax errors do not count as submissions.
 
-*   **`TrustFrame.Api`**: This project contains the RESTful API for the application.
-*   **`TrustFrame.Core`**: This project contains the domain models, interfaces, and business logic for the application.
-*   **`TrustFrame.Infrastructure`**: This project contains the data access layer, including the Entity Framework Core DbContext, repositories, and database migrations.
-*   **`TrustFrame.Security`**: This project contains the security modules and vulnerability implementations.
-*   **`TrustFrame.Shared`**: This project contains a shared utilities, DTOs, and constants.
-*   **`TrustFrame.Web`**: This project contains the Blazor Web App, which is the main user interface for the application.
+**Incident and lifecycle decisions.** Use only the provided evidence. Submit every decision for an incident together. Each lifecycle stage has its own check.
+
+**Assessment.** First-pass accuracy divides exercises answered correctly on the first graded attempt by exercises attempted. Completion counts an exercise once after any successful attempt. Use Reset lessons on the course page and Reset practice scores on the assessment page to clear the respective records.
+
+**Assistant.** Ask a short English question such as “What should I log after a denied request?” The closest matching card provides an explanation and a link. If it misses your intent, include the course topic in the question.

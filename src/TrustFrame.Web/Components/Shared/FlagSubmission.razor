@@ -42,7 +42,7 @@
                        @bind="SubmittedFlag" 
                        @bind:event="oninput"
                        placeholder="FLAG{...}" 
-                       @onkeypress="@(e => { if (e.Key == "Enter") SubmitFlag(); })" />
+                       @onkeypress="@(async e => { if (e.Key == "Enter" && !IsSubmitting) await SubmitFlag(); })" />
                 <button class="btn btn-success px-4" 
                         @onclick="SubmitFlag" 
                         disabled="@IsSubmitting">
@@ -115,9 +115,9 @@
                 Message = "Incorrect flag. Try again!";
             }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            Message = "Error submitting flag: " + ex.Message;
+            Message = "Unable to save your answer. Please try again.";
         }
 
         IsSubmitting = false;

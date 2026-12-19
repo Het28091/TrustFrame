@@ -1,0 +1,10 @@
+{
+  "name": "trustframe-course-tests",
+  "private": true,
+  "scripts": {
+    "test": "node tests/smoke.cjs && node tests/course.cjs && node tests/practice.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
