@@ -37,7 +37,6 @@ The assistant computes normalized sentence embeddings and compares them with cac
 | TrustFrame.Core | Domain entities, interfaces and stable internal lab identifiers |
 | TrustFrame.Infrastructure | Data access, schema and role initialization |
 | TrustFrame.Security | Demonstration services, mode switching and event logging |
-| TrustFrame.Shared | Shared project types |
 | TrustFrame.Api | Separate authenticated sample endpoint |
 
 Lab numbers identify demonstrations and are independent of OWASP rankings. The lab database is separate from browser progress. Publishing the course project alone excludes the demo services.

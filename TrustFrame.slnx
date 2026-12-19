@@ -5,7 +5,6 @@
     <Project Path="src/TrustFrame.Course/TrustFrame.Course.csproj" />
     <Project Path="src/TrustFrame.Infrastructure/TrustFrame.Infrastructure.csproj" />
     <Project Path="src/TrustFrame.Security/TrustFrame.Security.csproj" />
-    <Project Path="src/TrustFrame.Shared/TrustFrame.Shared.csproj" />
     <Project Path="src/TrustFrame.Web/TrustFrame.Web.csproj" />
   </Folder>
 </Solution>
